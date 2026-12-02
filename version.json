@@ -1,6 +1,6 @@
 {
-  "build": 16,
-  "version": "1.0.16",
-  "url": "https://github.com/OWESISTUDIO/cricket-live/releases/download/v1.0.16/CricketWithMoosa.apk",
-  "notes": "Scrollable scoring sheets, End match, multi-delete, highlights by match, new Tournaments screen"
+    "url":  "https://github.com/OWESISTUDIO/cricket-live/releases/download/v1.0.17/CricketWithMoosa.apk",
+    "build":  17,
+    "version":  "1.0.17",
+    "notes":  "Launch animation fix, ICC Scorecard, Live Resume, Break Slate, Ads \u0026 Ticker, Camera Brightness/Lock + Tap-to-Focus, Highlights A/V sync fix, Dark Mode, Remote Pro Pause, 2-Phone Remote Controls"
 }
