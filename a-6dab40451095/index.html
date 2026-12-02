@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -74,6 +74,18 @@
     <input id="note" placeholder="e.g. Codes are sent within 1 hour">
     <div class="row" style="margin-top:14px"><button id="publish">Publish to every app</button></div>
     <div class="msg" id="pubMsg"></div>
+  </section>
+
+  <section class="card">
+    <h2>3. Pause or Resume Pro (Remote)</h2>
+    <label>Phone code to pause (e.g. K7PQ-2MXR-9D)</label>
+    <div class="row">
+      <input id="revokeCode" placeholder="XXXX-XXXX-XX" autocapitalize="characters" style="flex:1">
+      <button id="pauseBtn">Pause Pro</button>
+    </div>
+    <div class="msg" id="revMsg"></div>
+    <h2 style="margin-top:18px">Paused phones</h2>
+    <div id="revokedList" style="font-size:14px"></div>
   </section>
 </main>
 
@@ -731,7 +743,8 @@ $('copy').onclick = async () => { if (lastCode) { await navigator.clipboard.writ
 $('wa').onclick = () => { if (lastCode) window.open('https://wa.me/?text=' + encodeURIComponent('Your Cricket with Moosa Pro code:\n' + lastCode)); };
 
 // ---- 2. prices ----
-const saved = JSON.parse(localStorage.getItem('cwm-admin-config') || 'null') || { plans: [{ days: 30, price: 'Rs 500', label: '1 month' }, { days: 365, price: 'Rs 4,000', label: '1 year' }], pay: {} };
+const saved = JSON.parse(localStorage.getItem('cwm-admin-config') || 'null') || { plans: [{ days: 30, price: 'Rs 500', label: '1 month' }, { days: 365, price: 'Rs 4,000', label: '1 year' }], pay: {}, revoked: [] };
+let revoked = Array.isArray(saved.revoked) ? [...new Set(saved.revoked.map((x) => String(x).trim().toUpperCase()).filter(Boolean))] : [];
 function planRow(p) {
   const div = document.createElement('div'); div.className = 'plan';
   div.innerHTML = '<input placeholder="Label (1 month)"><input placeholder="Days (30)" type="number"><input placeholder="Price (Rs 500)"><button class="plain" title="Remove">✕</button>';
@@ -761,18 +774,60 @@ function publishTo(url, payload) {
     ws.onerror = () => { clearTimeout(timer); done(false); };
   });
 }
-$('publish').onclick = async () => {
+async function publishConfig(msgEl) {
   const plans = [...$('plans').children].map((r) => ({ label: r.children[0].value.trim(), days: Number(r.children[1].value), price: r.children[2].value.trim() })).filter((p) => p.label && p.days > 0 && p.price);
-  if (!plans.length) { $('pubMsg').textContent = 'Add at least one plan.'; return; }
+  if (!plans.length) { msgEl.textContent = 'Add at least one plan.'; return false; }
   const pay = { jazzcash: $('jazz').value.trim(), easypaisa: $('easy').value.trim(), name: $('name').value.trim(), whatsapp: $('whats').value.trim() };
-  const cfg = { v: 1, issued: Date.now(), plans, pay, note: $('note').value.trim() || undefined };
+  const cfg = { v: 1, issued: Date.now(), plans, pay, note: $('note').value.trim() || undefined, ...(revoked.length ? { revoked } : {}) };
   const c = JSON.stringify(cfg);
   const s = b64url(await signAsync(utf8(c), hex(PRIVATE_KEY)));
-  $('pubMsg').textContent = 'Publishing…';
+  msgEl.textContent = 'Publishing…';
   const results = await Promise.all(BROKERS.map((u) => publishTo(u, JSON.stringify({ c, s }))));
   localStorage.setItem('cwm-admin-config', JSON.stringify(cfg));
-  $('pubMsg').textContent = results.some(Boolean) ? `Published (${results.filter(Boolean).length}/2 relays). Apps update within a minute.` : 'Could not reach the relays. Check the internet and try again.';
+  msgEl.textContent = results.some(Boolean) ? `Published (${results.filter(Boolean).length}/2 relays). Apps update within a minute.` : 'Could not reach the relays. Check the internet and try again.';
+  return results.some(Boolean);
+}
+
+$('publish').onclick = () => { void publishConfig($('pubMsg')); };
+
+// ---- 3. pause / resume Pro ----
+function renderRevoked() {
+  const box = $('revokedList');
+  box.innerHTML = '';
+  if (!revoked.length) {
+    box.innerHTML = '<div style="opacity:.6">No phones paused.</div>';
+    return;
+  }
+  revoked.forEach((code) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.style.cssText = 'justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)';
+    const label = document.createElement('span');
+    label.textContent = code;
+    label.style.fontFamily = 'monospace';
+    const btn = document.createElement('button');
+    btn.className = 'plain';
+    btn.textContent = 'Resume';
+    btn.onclick = async () => {
+      revoked = revoked.filter((x) => x !== code);
+      renderRevoked();
+      await publishConfig($('revMsg'));
+    };
+    row.append(label, btn);
+    box.appendChild(row);
+  });
+}
+renderRevoked();
+
+$('pauseBtn').onclick = async () => {
+  const code = $('revokeCode').value.trim().toUpperCase();
+  if (!code) { $('revMsg').textContent = 'Enter a phone code first.'; return; }
+  if (!revoked.includes(code)) revoked.unshift(code);
+  $('revokeCode').value = '';
+  renderRevoked();
+  await publishConfig($('revMsg'));
 };
 </script>
 </body>
 </html>
+
