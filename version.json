@@ -1,1 +1,6 @@
-{"url":"https://raw.githubusercontent.com/OWESISTUDIO/cricket-live/main/downloads/CricketWithMoosa.apk","notes":"Scoring-phone controls for scorecards, graphics, replay, sponsor ads, break slate and ticker.","version":"1.0.20","build":20}
+{
+  "url": "https://raw.githubusercontent.com/OWESISTUDIO/cricket-live/main/downloads/CricketWithMoosa.apk",
+  "notes": "Scorer controls, bright animated scorecard, team logos, launch animation fixes and live recovery updates.",
+  "version": "1.0.21",
+  "build": 21
+}
