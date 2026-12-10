@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="ur">
-<head>
+<html lang="ur"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PharmaPro — Activation Code Generator</title>
@@ -42,11 +41,11 @@
     <label>Username</label>
     <input id="su-user" autocomplete="username" placeholder="masalan: faisal">
     <label>Password</label>
-    <input id="su-pass" type="password" autocomplete="new-password" placeholder="mazboot password rakhen">
+    <input id="su-pass" type="password" autocomplete="new-password" placeholder="mazboot password rakhen" aria-autocomplete="list">
     <label>Password dobara</label>
     <input id="su-pass2" type="password" autocomplete="new-password">
     <button id="su-go">Setup Karen</button>
-    <div id="su-err" class="err"></div>
+    <div id="su-err" class="err" style="display: none;"></div>
     <div class="warn">⚠ Private key ka backup (Drive/email) lazmi rakhen. Key gum ho gayi to
     purane saare activation codes bekaar ho jayenge.</div>
   </section>
@@ -64,7 +63,7 @@
   </section>
 
   <!-- GENERATOR -->
-  <section id="gen" class="hidden">
+  <section id="gen" class="">
     <div class="card">
       <h2>Activation Code Banayen</h2>
       <p class="sub">Customer ke software mein jo <b>PC Code</b> nazar ata hai, wo yahan likhen.</p>
@@ -72,7 +71,7 @@
       <input id="g-pc" class="mono" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters">
       <label>Duration</label>
       <select id="g-dur">
-        <option value="lifetime" selected>Forever (Always) — hamesha ke liye</option>
+        <option value="lifetime" selected="">Forever (Always) — hamesha ke liye</option>
         <option value="1m">1 Mahina</option>
         <option value="12m">1 Saal</option>
         <option value="custom">Custom days (apni marzi ke din)</option>
@@ -93,7 +92,7 @@
     <div class="card">
       <h2>History (isi phone par)</h2>
       <p class="sub">Jo codes is phone se bane hain.</p>
-      <div id="hist"></div>
+      <div id="hist"><p class="sub">Abhi koi code nahi bana.</p></div>
     </div>
 
     <div class="card">
@@ -113,7 +112,7 @@
    Private key: AES-GCM-256 encrypted with a PBKDF2-SHA256 (210k rounds) key
    derived from username+password. Plain key exists only in tab memory. */
 const PUBLIC_KEY_HEX = "c386e989f1df21210f82a7878ca5d54792c1ea51e9e9b9987c9e0fd7d5c2cc07";
-const EMBEDDED_BLOB = null; /*__BLOB__*/
+const EMBEDDED_BLOB = "{\"v\":1,\"salt\":\"eJri4Vo1JIPPVI3UUF5WtA==\",\"iv\":\"nLNH9gbo4ArU5FSs\",\"ct\":\"9Cw9iV8Bsgm83L9/16lvphAlKypZZlcZ6WxWz54MBIiW/IgIl6e3mmvMDcG/fw1E\"}"; /*__BLOB__*/
 let seed = null; // Uint8Array(32), tab memory only
 
 const $ = id => document.getElementById(id);
@@ -304,5 +303,6 @@ $("logout").onclick=()=>{seed=null;location.reload();};
 
 show(currentBlob()?"login":"setup");
 </script>
-</body>
-</html>
+
+
+</body></html>
