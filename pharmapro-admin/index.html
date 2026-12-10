@@ -72,10 +72,15 @@
       <input id="g-pc" class="mono" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters">
       <label>Duration</label>
       <select id="g-dur">
+        <option value="lifetime" selected>Forever (Always) — hamesha ke liye</option>
         <option value="1m">1 Mahina</option>
-        <option value="12m" selected>1 Saal</option>
-        <option value="lifetime">Lifetime (hamesha)</option>
+        <option value="12m">1 Saal</option>
+        <option value="custom">Custom days (apni marzi ke din)</option>
       </select>
+      <div id="g-days-wrap" class="hidden">
+        <label>Kitne din?</label>
+        <input id="g-days" type="number" min="1" max="36500" placeholder="masalan: 90">
+      </div>
       <label>Customer / Pharmacy ka naam (note, ikhtiyari)</label>
       <input id="g-note" placeholder="masalan: City Pharmacy, Lahore">
       <button id="g-go">Code Banayen</button>
@@ -252,8 +257,14 @@ $("g-go").onclick=async()=>{
   showErr("g-err","");$("g-ok").style.display="none";
   const binding=parsePcCode($("g-pc").value);
   if(!binding)return showErr("g-err","PC Code ghalat hai — XXXX-XXXX-XXXX-XXXX jaisa hona chahiye.");
-  const dur=$("g-dur").value;let expiry=null,expiryText="Lifetime";
-  if(dur!=="lifetime"){const d=new Date();d.setMonth(d.getMonth()+(dur==="1m"?1:12));
+  const dur=$("g-dur").value;let expiry=null,expiryText="Forever (Always)";
+  if(dur==="custom"){
+    const days=parseInt($("g-days").value,10);
+    if(!days||days<1||days>36500)return showErr("g-err","Dinon ki tadaad sahi likhen (1 se 36500 tak).");
+    const d=new Date();d.setDate(d.getDate()+days);
+    expiry=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+    expiryText=new Date(expiry).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+" ("+days+" din)";
+  }else if(dur!=="lifetime"){const d=new Date();d.setMonth(d.getMonth()+(dur==="1m"?1:12));
     expiry=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
     expiryText=new Date(expiry).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});}
   const code=await issueCode(binding,expiry);
@@ -265,7 +276,7 @@ $("g-go").onclick=async()=>{
   ok.style.display="block";
   const h=JSON.parse(localStorage.getItem("pp_history")||"[]");
   h.unshift({date:new Date().toLocaleDateString("en-GB"),pc:$("g-pc").value.trim().toUpperCase(),
-    dur:dur==="1m"?"1 Mahina":dur==="12m"?"1 Saal":"Lifetime",expiry:expiryText,
+    dur:dur==="1m"?"1 Mahina":dur==="12m"?"1 Saal":dur==="custom"?($("g-days").value+" din"):"Forever (Always)",expiry:expiryText,
     note:$("g-note").value.trim(),code});
   localStorage.setItem("pp_history",JSON.stringify(h.slice(0,200)));
   renderHistory();
@@ -288,6 +299,7 @@ $("dl-key").onclick=()=>{
     "PharmaPro PRIVATE KEY — FAISAL ONLY — DO NOT SHARE\n"+
     "Backup Drive/email par lazmi rakhen. Gum = purane codes bekaar.\n\n"+bytesToHex(seed)+"\n");
 };
+$("g-dur").onchange=()=>$("g-days-wrap").classList.toggle("hidden",$("g-dur").value!=="custom");
 $("logout").onclick=()=>{seed=null;location.reload();};
 
 show(currentBlob()?"login":"setup");
