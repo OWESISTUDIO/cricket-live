@@ -7,7 +7,7 @@
  * Retained messages are the whole trick: the broker keeps the latest scoreboard for a topic,
  * so a viewer who opens the link mid-match gets the current score at once — no server of ours.
  */
-import { canonicalId, canonicalText } from './inputLimits';
+import { canonicalId, canonicalText } from './inputLimits.js';
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 function str(s) {
