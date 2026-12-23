@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Kharcha — خرچہ | Paise Aaye, Paise Gaye</title>
-<meta name="description" content="Sab se easy kharcha tracker. Paise Aaye, Paise Gaye — bas amount aur kis cheez ke liye likho. Urdu + English.">
+<meta name="description" content="Sab se easy kharcha tracker. Paise Aaye, Paise Gaye — bas amount aur kis cheez ke liye likho. Urdu mein, bilkul easy.">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
@@ -25,9 +25,9 @@
     box-shadow:0 6px 16px rgba(11,138,75,.35)}
   .brand h1{margin:0;font-size:22px;line-height:1.1}
   .brand p{margin:2px 0 0;font-size:12.5px;color:#5b7264;white-space:nowrap}
-  .lang{display:flex;background:#fff;border:1px solid #d8e8dd;border-radius:999px;padding:3px}
-  .lang button{border:0;background:transparent;padding:7px 13px;border-radius:999px;font-size:14px;font-weight:700;color:#5b7264;cursor:pointer}
-  .lang button.on{background:#0b8a4b;color:#fff}
+  .settingsbtn{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #d8e8dd;border-radius:999px;
+    padding:9px 15px;font-size:14.5px;font-weight:800;color:#0b8a4b;cursor:pointer;font-family:inherit;flex:none}
+  .settingsbtn:active{background:#dcf5e6}
 
   .monthbar{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}
   .monthbar button{width:42px;height:42px;border-radius:14px;border:1px solid #d8e8dd;background:#fff;font-size:20px;cursor:pointer;color:#12241a}
@@ -88,14 +88,6 @@
   .empty b{color:#12241a;font-size:17px;display:block;margin-bottom:4px}
   .note{text-align:center;color:#8aa393;font-size:12.5px;margin-top:22px;line-height:1.6}
 
-  .fam{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d8e8dd;border-radius:18px;
-    padding:11px 14px;margin-top:12px}
-  .fam .fic{font-size:22px;flex:none}
-  .fam .fmid{flex:1;min-width:0}
-  .fam .ft{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .fam .fs{font-size:12.5px;color:#5b7264;margin-top:1px;line-height:1.7}
-  .fam button{border:0;background:#0b8a4b;color:#fff;font-weight:800;font-size:14px;padding:10px 15px;
-    border-radius:999px;cursor:pointer;font-family:inherit;flex:none}
   .dotlive{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c3d4c9;margin-right:5px;vertical-align:1px}
   .dotlive.on{background:#12b76a}
   .codebox{width:100%;border:2px solid #d8e8dd;border-radius:18px;padding:15px 16px;font-size:20px;font-weight:800;
@@ -168,10 +160,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         <p id="tagline">Paise Aaye • Paise Gaye</p>
       </div>
     </div>
-    <div class="lang" role="group" aria-label="Language">
-      <button id="langUr" type="button">اردو</button>
-      <button id="langEn" type="button">English</button>
-    </div>
+    <button class="settingsbtn" id="settingsBtn" type="button" aria-label="Settings">⚙ <span id="settingsLbl">Settings</span></button>
   </header>
 
   <div class="monthbar">
@@ -198,20 +187,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
   <div class="bigbtns">
     <button class="big in" id="addIn" type="button">
-      <span class="sign">+</span><b id="addInT"></b><span id="addInS"></span><small id="addInE"></small>
+      <span class="sign">+</span><b id="addInT"></b><span id="addInS"></span>
     </button>
     <button class="big out" id="addOut" type="button">
-      <span class="sign">−</span><b id="addOutT"></b><span id="addOutS"></span><small id="addOutE"></small>
+      <span class="sign">−</span><b id="addOutT"></b><span id="addOutS"></span>
     </button>
-  </div>
-
-  <div class="fam">
-    <div class="fic">👨‍👩‍👧</div>
-    <div class="fmid">
-      <div class="ft" id="famTitle"></div>
-      <div class="fs" id="famSub"></div>
-    </div>
-    <button id="famBtn" type="button"></button>
   </div>
 
   <div class="sec">
@@ -251,6 +231,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   <div class="grab"></div>
   <h3 id="famSheetTitle" class="in"></h3>
   <p class="hint" id="famSheetHint"></p>
+  <p class="hint" id="famCurrent" style="font-weight:700;color:#0b8a4b"></p>
   <label class="f" id="famCodeLbl" for="famCode"></label>
   <input class="codebox" id="famCode" type="text" autocomplete="off" autocapitalize="none"
          spellcheck="false" maxlength="20" placeholder="masalan: moosa">
@@ -265,13 +246,14 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const KEY = "kharcha-v1", LKEY = "kharcha-lang", FKEY = "kharcha-family", DKEY = "kharcha-deleted";
+const KEY = "kharcha-v1", FKEY = "kharcha-family", DKEY = "kharcha-deleted", SKEY = "kharcha-code-seen", CKEY = "kharcha-code-remembered";
 let items = [], deleted = [];
 try { items = JSON.parse(localStorage.getItem(KEY) || "[]"); if (!Array.isArray(items)) items = []; } catch(e){ items = []; }
 try { deleted = JSON.parse(localStorage.getItem(DKEY) || "[]"); if (!Array.isArray(deleted)) deleted = []; } catch(e){ deleted = []; }
 let family = (localStorage.getItem(FKEY) || "").trim().toLowerCase();
+let rememberedCode = (localStorage.getItem(CKEY) || family || "").trim().toLowerCase();
 let famLive = false;
-let lang = localStorage.getItem(LKEY) || "ur";           // ur = Roman Urdu + Urdu script, en = English
+const lang = "ur";           // sirf Urdu (Roman Urdu + Urdu script)
 let view = new Date(); view.setDate(1);
 let sheetType = "out", editId = null;
 
@@ -280,14 +262,15 @@ const T = {
     app:"Kharcha", tag:"Paise Aaye • Paise Gaye",
     bal:"Is mahine ka balance • اس مہینے کا بیلنس",
     inn:"Paise Aaye", out:"Paise Gaye",
-    addIn:"Paise Aaye", addInS:"پیسے آئے", addInE:"Add money in",
-    addOut:"Paise Gaye", addOutS:"پیسے گئے", addOutE:"Add money out",
+    addIn:"Paise Aaye", addInS:"پیسے آئے",
+    addOut:"Paise Gaye", addOutS:"پیسے گئے",
     list:"Is mahine ki list", listS:"",
     share:"📄 Month report PDF",
     emptyB:"Abhi kuch nahi likha", empty:"Upar wale button dabao — Paise Aaye ya Paise Gaye — bas amount aur kis cheez ke liye likho.",
-    note:"Data isi phone mein save hota hai. Family code lagao to sab family ko ek hi hisaab dikhega. Bilkul free.",
-    famNone:"Family code nahi laga", famNoneSub:"Sab family ek hi hisaab dekhe — chhota sa code lagao",
-    famBtn:"Code lagao", famBtnChange:"Code badlo", famTitle:"Family code",
+    note:"Data isi phone mein save hota hai. Family code Settings (⚙) mein hai — wahan se badal sakte ho. Bilkul free.",
+    settings:"Settings", settingsTitle:"Settings • سیٹنگز",
+    firstTitle:"Family code lagao", firstHint:"Pehli dafa hai — chhota sa family code lagao, sab family ko ek hi hisaab dikhega. Baad mein ye Settings (⚙) se badal sakte ho.",
+    skip:"Baad mein", famCurrentOn:c=>"Abhi code laga hai: "+c, famCurrentOff:"Abhi koi family code nahi laga.",
     famHint:"Ek hi code sab family ke mobile mein likho — hisaab sab ko ek jaisa dikhega. Har family ka code alag hota hai.",
     famCodeLbl:"Family code • فیملی کوڈ", famJoin:"Is code se join karo", famMake:"Naya code banao",
     famLeave:"Family se niklo (hisaab phone mein rahega)", famChecking:"Check kar raha hoon…",
@@ -309,40 +292,6 @@ const T = {
     months:["January","February","March","April","May","June","July","August","September","October","November","December"],
     months2:["جنوری","فروری","مارچ","اپریل","مئی","جون","جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"],
     shareHead:m=>"Kharcha — "+m, shareIn:"Paise Aaye", shareOut:"Paise Gaye", shareBal:"Balance"
-  },
-  en: {
-    app:"Kharcha", tag:"Money In • Money Out",
-    bal:"Balance this month",
-    inn:"Money In", out:"Money Out",
-    addIn:"Money In", addInS:"Paise Aaye", addInE:"پیسے آئے",
-    addOut:"Money Out", addOutS:"Paise Gaye", addOutE:"پیسے گئے",
-    list:"This month", listS:"",
-    share:"📄 Month report PDF",
-    emptyB:"Nothing here yet", empty:"Tap a button above — Money In or Money Out — just write the amount and what it was for.",
-    note:"Data stays on this phone. Add a family code and the whole family sees one shared hisaab. Completely free.",
-    famNone:"No family code yet", famNoneSub:"Whole family sees one hisaab — add a small code",
-    famBtn:"Add code", famBtnChange:"Change code", famTitle:"Family code",
-    famHint:"Write the same code on every family phone — everyone sees the same hisaab. Every family code is unique.",
-    famCodeLbl:"Family code", famJoin:"Join with this code", famMake:"Make a new code",
-    famLeave:"Leave family (hisaab stays on this phone)", famChecking:"Checking…",
-    famExists:"❌ This code already exists, write another one.", famNotFound:"❌ Code not found. If it is new, tap \"Make a new code\" below.",
-    famBad:"Code must be 3-20 characters — english letters, numbers or - only.",
-    famNet:"No internet, please try again.", famJoined:"Family joined ✓", famMade:"New family code created ✓",
-    famLeft:"Left the family", famLive:"Live — one hisaab for the whole family", famSyncing:"Connecting…",
-    famSame:"This code is already in use on this phone.", pdfMaking:"Making PDF…", pdfDone:"PDF ready ✓",
-    today:"Today", yesterday:"Yesterday",
-    sheetIn:"Money In +", sheetOut:"Money Out −",
-    hintIn:"How much came in, and for what?", hintOut:"How much went out, and for what?",
-    amt:"How much?", what:"What for?",
-    whatPhIn:"Salary, money back, work payment…", whatPhOut:"Grocery, petrol, rent, food…",
-    date:"Date", save:"Save", cancel:"Cancel",
-    saved:"Saved ✓", deleted:"Deleted", delQ:"Delete this one?",
-    needAmt:"Write the amount first", needWhat:"Write what it was for",
-    chipsIn:["Salary","Work payment","Money back","From home","Business"],
-    chipsOut:["Grocery","Food","Petrol","Rent","Electricity bill","Mobile load","Medicine","Kids"],
-    months:["January","February","March","April","May","June","July","August","September","October","November","December"],
-    months2:["جنوری","فروری","مارچ","اپریل","مئی","جون","جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"],
-    shareHead:m=>"Kharcha — "+m, shareIn:"Money In", shareOut:"Money Out", shareBal:"Balance"
   }
 };
 const t = () => T[lang];
@@ -386,9 +335,8 @@ function monthItems(){
 
 function render(){
   const L = t();
-  document.documentElement.lang = lang === "ur" ? "ur" : "en";
-  $("langUr").classList.toggle("on", lang==="ur");
-  $("langEn").classList.toggle("on", lang==="en");
+  document.documentElement.lang = "ur";
+  $("settingsLbl").textContent = L.settings;
   $("appName").textContent = L.app;
   $("tagline").textContent = L.tag;
   $("monthName").textContent = L.months[view.getMonth()] + " " + view.getFullYear();
@@ -398,21 +346,11 @@ function render(){
   $("balLbl").textContent = L.bal;
   $("inLbl").textContent = L.inn;
   $("outLbl").textContent = L.out;
-  $("addInT").textContent = L.addIn; $("addInS").textContent = L.addInS; $("addInE").textContent = L.addInE;
-  $("addOutT").textContent = L.addOut; $("addOutS").textContent = L.addOutS; $("addOutE").textContent = L.addOutE;
+  $("addInT").textContent = L.addIn; $("addInS").textContent = L.addInS;
+  $("addOutT").textContent = L.addOut; $("addOutS").textContent = L.addOutS;
   $("listTitle").innerHTML = esc(L.list) + (L.listS ? ' <span>'+esc(L.listS)+'</span>' : '');
   $("shareBtn").textContent = L.share;
   $("note").textContent = L.note;
-  if (family){
-    $("famTitle").innerHTML = '<span class="dotlive'+(famLive?" on":"")+'"></span>Family: '+esc(family);
-    $("famSub").textContent = famLive ? L.famLive : L.famSyncing;
-    $("famBtn").textContent = L.famBtnChange;
-  } else {
-    $("famTitle").textContent = L.famNone;
-    $("famSub").textContent = L.famNoneSub;
-    $("famBtn").textContent = L.famBtn;
-  }
-
   const list = monthItems();
   let tin = 0, tout = 0;
   for (const i of list) (i.type==="in" ? tin += i.amount : tout += i.amount);
@@ -480,6 +418,8 @@ function openSheet(type, item){
   setTimeout(() => { $("amount").focus({preventScroll:true}); keepVisible($("amount")); }, 300);
 }
 function closeSheet(){
+  if ($("famSheet").classList.contains("open") && famFirstLoad) markCodeSeen();
+  famFirstLoad = false;
   $("veil").classList.remove("open");
   $("sheet").classList.remove("open");
   $("famSheet").classList.remove("open");
@@ -572,8 +512,6 @@ $("list").addEventListener("click", e => {
 
 $("prevM").onclick = () => { view.setMonth(view.getMonth()-1); render(); };
 $("nextM").onclick = () => { view.setMonth(view.getMonth()+1); render(); };
-$("langUr").onclick = () => { lang = "ur"; localStorage.setItem(LKEY, lang); render(); };
-$("langEn").onclick = () => { lang = "en"; localStorage.setItem(LKEY, lang); render(); };
 
 /* Month report PDF — WhatsApp text nahi, asal PDF file share/download hoti hai.
    Report canvas par banti hai taake Urdu naam bhi sahi aayen, phir PDF mein lagti hai. */
@@ -839,6 +777,9 @@ function startFamilySync(){
   window.__kharchaPub = setInterval(publishFamily, 60000);
 }
 function setFamily(code){
+  markCodeSeen();
+  if (code) rememberedCode = code;
+  try { if (rememberedCode) localStorage.setItem(CKEY, rememberedCode); } catch(e){}
   family = code;
   try { code ? localStorage.setItem(FKEY, code) : localStorage.removeItem(FKEY); } catch(e){}
   startFamilySync();
@@ -847,23 +788,27 @@ function normCode(v){ return v.trim().toLowerCase().replace(/\s+/g, "-"); }
 function famMsg(text, cls){
   const el = $("famMsg"); el.textContent = text; el.className = "fammsg " + (cls || "");
 }
-function openFamSheet(){
+let famFirstLoad = false;
+function markCodeSeen(){ try { localStorage.setItem(SKEY, "1"); } catch(e){} }
+function openFamSheet(first){
+  famFirstLoad = !!first;
   const L = t();
-  $("famSheetTitle").textContent = L.famTitle;
-  $("famSheetHint").textContent = L.famHint;
+  $("famSheetTitle").textContent = first ? L.firstTitle : L.settingsTitle;
+  $("famSheetHint").textContent = first ? L.firstHint : L.famHint;
+  $("famCurrent").textContent = family ? L.famCurrentOn(family) : L.famCurrentOff;
   $("famCodeLbl").textContent = L.famCodeLbl;
   $("famJoin").textContent = L.famJoin;
   $("famMake").textContent = L.famMake;
   $("famLeave").textContent = L.famLeave;
   $("famLeave").style.display = family ? "block" : "none";
-  $("famCancel").textContent = L.cancel;
-  $("famCode").value = family || "";
+  $("famCancel").textContent = first ? L.skip : L.cancel;
+  $("famCode").value = family || rememberedCode || "";
   famMsg("");
   $("veil").classList.add("open");
   $("famSheet").classList.add("open");
   $("famSheet").scrollTop = 0;
   fitSheets();
-  setTimeout(() => { $("famCode").focus({preventScroll:true}); keepVisible($("famCode")); }, 300);
+  if (!first) setTimeout(() => { $("famCode").focus({preventScroll:true}); keepVisible($("famCode")); }, 300);
 }
 async function famAction(make){
   const L = t(), code = normCode($("famCode").value);
@@ -898,15 +843,23 @@ async function famAction(make){
   render();
   setTimeout(closeSheet, 700);
 }
-$("famBtn").onclick = openFamSheet;
+$("settingsBtn").onclick = () => openFamSheet(false);
 $("famCancel").onclick = closeSheet;
 $("famJoin").onclick = () => famAction(false);
 $("famMake").onclick = () => famAction(true);
 $("famLeave").onclick = () => { setFamily(""); closeSheet(); render(); toast(t().famLeft); };
-$("famCode").addEventListener("input", () => famMsg(""));
+$("famCode").addEventListener("input", () => { famMsg("");
+  const v = normCode($("famCode").value);
+  if (v){ rememberedCode = v; try { localStorage.setItem(CKEY, v); } catch(e){} }
+});
 if (family) startFamilySync();
 
 render();
+/* Code lagao sirf pehli bar load par aata hai; us ke baad Settings (⚙) se badlo. */
+if (!family && !localStorage.getItem(SKEY)){
+  if (items.length || rememberedCode) markCodeSeen();
+  else setTimeout(() => openFamSheet(true), 450);
+}
 </script>
 </body>
 </html>
