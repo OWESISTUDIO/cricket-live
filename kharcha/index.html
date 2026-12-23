@@ -83,6 +83,29 @@
   .money.in{color:#0b8a4b}.money.out{color:#d92d20}
   .del{border:0;background:#f4f8f5;color:#8aa393;width:34px;height:34px;border-radius:11px;font-size:16px;cursor:pointer;flex:none}
 
+  /* Dene Hain — bade button waisay hi, ye neeche chhoti si list hai */
+  .duesec{margin-top:18px}
+  .duesempty{background:#fff;border:1.5px dashed #f3d9b8;border-radius:18px;padding:16px 18px;color:#5b7264;font-size:14px;line-height:1.7}
+  .due{cursor:pointer}
+  .ic.due{background:#fff1de}
+  .ic.done{background:#dcf5e6}
+  .money.due{color:#b54708;font-size:15.5px}
+  .row.due{gap:10px}.row.due .mid{overflow:hidden}
+  .row.due .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+  .money.done{color:#0b8a4b;font-size:14px}
+  .paybtn{border:0;background:#b54708;color:#fff;font-weight:800;font-size:14px;
+    padding:10px 14px;border-radius:999px;cursor:pointer;font-family:inherit;flex:none}
+  .paybtn:active{background:#93390a}
+  select.txt{width:100%;border:2px solid #d8e8dd;border-radius:18px;padding:15px 16px;font-size:17px;
+    font-family:inherit;outline:0;color:#12241a;background:#fff}
+  select.txt:focus{border-color:#d92d20}
+  .capmsg{min-height:22px;font-size:14px;font-weight:700;margin:8px 2px 0;line-height:1.8;color:#5b7264}
+  .capmsg.err{color:#d92d20}
+  .sheet h3.due{color:#b54708}
+  .save.due{background:#b54708}
+  .amountbox.due:focus-within{border-color:#b54708}
+  .sheet.kb select.txt{padding:12px 16px}
+
   .empty{background:#fff;border:1.5px dashed #bfe3cd;border-radius:22px;padding:34px 20px;text-align:center;color:#5b7264}
   .empty .big-ic{font-size:44px;margin-bottom:8px}
   .empty b{color:#12241a;font-size:17px;display:block;margin-bottom:4px}
@@ -194,6 +217,12 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     </button>
   </div>
 
+  <div class="sec duesec">
+    <h2 id="duesTitle"></h2>
+    <button class="share" id="addDueBtn" type="button"></button>
+  </div>
+  <div id="duesList"></div>
+
   <div class="sec">
     <h2 id="listTitle"></h2>
     <button class="share" id="shareBtn" type="button"></button>
@@ -218,12 +247,39 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   <input class="txt" id="what" type="text" autocomplete="off" maxlength="80">
   <div class="chips" id="chips"></div>
 
+  <div id="personWrap" style="display:none">
+    <label class="f" id="personLbl" for="person"></label>
+    <select class="txt" id="person"></select>
+    <div class="capmsg" id="capMsg" aria-live="polite"></div>
+  </div>
+
   <label class="f" id="dateLbl" for="date"></label>
   <input class="date" id="date" type="date">
 
   <div class="actions">
     <button class="save" id="saveBtn" type="button"></button>
     <button class="cancel" id="cancelBtn" type="button"></button>
+  </div>
+</div>
+
+<div class="sheet" id="dueSheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <h3 id="dueSheetTitle" class="due"></h3>
+  <p class="hint" id="dueSheetHint"></p>
+
+  <label class="f" id="dueNameLbl" for="dueName"></label>
+  <input class="txt" id="dueName" type="text" autocomplete="off" maxlength="80">
+
+  <label class="f" id="dueAmtLbl" for="dueAmount"></label>
+  <div class="amountbox due" id="dueAmountBox"><span>Rs</span>
+    <input id="dueAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="0" autocomplete="off">
+  </div>
+  <p class="hint" id="dueInfo" style="margin-top:10px"></p>
+
+  <div class="actions">
+    <button class="save due" id="dueSaveBtn" type="button"></button>
+    <button class="leavebtn" id="dueDeleteBtn" type="button" style="display:none"></button>
+    <button class="cancel" id="dueCancelBtn" type="button"></button>
   </div>
 </div>
 
@@ -246,16 +302,20 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const KEY = "kharcha-v1", FKEY = "kharcha-family", DKEY = "kharcha-deleted", SKEY = "kharcha-code-seen", CKEY = "kharcha-code-remembered";
+const KEY = "kharcha-v1", FKEY = "kharcha-family", DKEY = "kharcha-deleted", SKEY = "kharcha-code-seen", CKEY = "kharcha-code-remembered",
+      DUEKEY = "kharcha-dues", DDELKEY = "kharcha-dues-deleted";
 let items = [], deleted = [];
 try { items = JSON.parse(localStorage.getItem(KEY) || "[]"); if (!Array.isArray(items)) items = []; } catch(e){ items = []; }
 try { deleted = JSON.parse(localStorage.getItem(DKEY) || "[]"); if (!Array.isArray(deleted)) deleted = []; } catch(e){ deleted = []; }
+let dues = [], duesDeleted = [];
+try { dues = JSON.parse(localStorage.getItem(DUEKEY) || "[]"); if (!Array.isArray(dues)) dues = []; } catch(e){ dues = []; }
+try { duesDeleted = JSON.parse(localStorage.getItem(DDELKEY) || "[]"); if (!Array.isArray(duesDeleted)) duesDeleted = []; } catch(e){ duesDeleted = []; }
 let family = (localStorage.getItem(FKEY) || "").trim().toLowerCase();
 let rememberedCode = (localStorage.getItem(CKEY) || family || "").trim().toLowerCase();
 let famLive = false;
 const lang = "ur";           // sirf Urdu (Roman Urdu + Urdu script)
 let view = new Date(); view.setDate(1);
-let sheetType = "out", editId = null;
+let sheetType = "out", editId = null, dueEditId = null;
 
 const T = {
   ur: {
@@ -291,7 +351,23 @@ const T = {
     chipsOut:["Karyana","Khana","Petrol","Kiraya","Bijli bill","Mobile load","Dawai","Bachon ke"],
     months:["January","February","March","April","May","June","July","August","September","October","November","December"],
     months2:["جنوری","فروری","مارچ","اپریل","مئی","جون","جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"],
-    shareHead:m=>"Kharcha — "+m, shareIn:"Paise Aaye", shareOut:"Paise Gaye", shareBal:"Balance"
+    shareHead:m=>"Kharcha — "+m, shareIn:"Paise Aaye", shareOut:"Paise Gaye", shareBal:"Balance",
+    dues:"Dene Hain", duesU:"دینے ہیں", addDue:"+ Naya",
+    duesEmpty:"Kisi ke paise dene hon to yahan likho — naam aur kitne. Dete waqt naam select karoge, baqi se zyada nahi de sakoge.",
+    dueKul:"Kul", duePaid:"de diye", dueBaqi:"baqi", dueDone:"Ho gaya ✓", duePay:"Diya",
+    dueTitleAdd:"Dene Hain — naya", dueTitleEdit:"Dene Hain — edit karo",
+    dueHint:"Kis ke kitne paise dene hain? Ghalat likha jaye to baad mein edit kar sakte ho.",
+    dueNameLbl:"Kis ke? • کس کے؟", dueNamePh:"Ahmed, dukaan, dost…",
+    dueAmtLbl:"Kul kitne dene hain? • کل کتنے دینے ہیں؟",
+    dueInfo:(paid,baqi)=>"De diye "+rs(paid)+" • baqi "+rs(baqi)+". Kul ghalat likha tha to yahan theek karo — masalan 5,500 ki jagah 5,000.",
+    dueDel:"Ye wala hata do", dueDelQ:"Ye Dene Hain wala hata dun? Jo paise de chuke ho wo kharche ki list mein rahenge.",
+    needName:"Pehle naam likho", dueTooLow:paid=>"❌ "+rs(paid)+" de chuke ho — kul is se kam nahi ho sakta",
+    dueSaved:"Dene Hain save ho gaya ✓", dueDeleted:"Hata diya",
+    personLbl:"Kis ko diye? • کس کو دیے؟ (Dene Hain wala select karo)",
+    personNone:"Koi nahi — aam kharcha",
+    personCap:(name,rem)=>name+" ke baqi "+rs(rem)+" dene hain — is se zyada nahi de sakte.",
+    personOver:(name,rem)=>"❌ "+name+" ke sirf "+rs(rem)+" baqi hain — is se zyada nahi de sakte.",
+    dueSuffix:" ko diye"
   }
 };
 const t = () => T[lang];
@@ -320,10 +396,31 @@ function iconFor(name, type){
   return type === "in" ? "💵" : "🧾";
 }
 
+function newId(){ return Date.now() * 1000 + Math.floor(Math.random() * 1000); }
+function cleanDues(arr){
+  if (!Array.isArray(arr)) return [];
+  return arr.filter(d => d && typeof d.id === "number" && typeof d.name === "string" && d.name.trim()
+      && typeof d.total === "number" && d.total > 0)
+    .map(d => ({id:d.id, name:String(d.name).slice(0,80), total:d.total,
+                updatedAt: typeof d.updatedAt === "number" ? d.updatedAt : d.id}));
+}
+function dueById(id){ return dues.find(d => d.id === id) || null; }
+function paidFor(personId, exceptItemId){
+  let sum = 0;
+  for (const i of items)
+    if (i.type === "out" && i.personId === personId && i.id !== exceptItemId) sum += i.amount;
+  return sum;
+}
+/* Baqi = kul − de diye. Edit karte waqt wohi payment ginti se bahir, taake cap sahi rahe. */
+function dueRemaining(due, exceptItemId){
+  return Math.max(0, due.total - paidFor(due.id, exceptItemId));
+}
 function saveLocal(){
   try {
     localStorage.setItem(KEY, JSON.stringify(items));
     localStorage.setItem(DKEY, JSON.stringify(deleted.slice(-500)));
+    localStorage.setItem(DUEKEY, JSON.stringify(dues));
+    localStorage.setItem(DDELKEY, JSON.stringify(duesDeleted.slice(-500)));
   } catch(e){}
 }
 function save(){ saveLocal(); publishFamily(); }
@@ -363,6 +460,7 @@ function render(){
   if (tin + tout > 0){ bar.style.display = "block"; $("barFill").style.width = (tin/(tin+tout)*100) + "%"; }
   else bar.style.display = "none";
 
+  renderDues();
   const box = $("list");
   if (!list.length){
     box.innerHTML = '<div class="empty"><div class="big-ic">📒</div><b>'+esc(L.emptyB)+'</b>'+esc(L.empty)+'</div>';
@@ -390,7 +488,36 @@ function render(){
   box.innerHTML = html;
 }
 
-function openSheet(type, item){
+function renderDues(){
+  const L = t();
+  dues = cleanDues(dues);
+  const rows = dues.map(d => ({due:d, paid:paidFor(d.id), baqi:dueRemaining(d)}))
+    .sort((a,b) => (a.baqi > 0 ? 0 : 1) - (b.baqi > 0 ? 0 : 1) || a.due.id - b.due.id);
+  const totalBaqi = rows.reduce((sum,r) => sum + r.baqi, 0);
+  $("duesTitle").innerHTML = esc(L.dues) + ' <span>' + esc(L.duesU)
+    + (totalBaqi > 0 ? ' • ' + esc(L.dueBaqi) + ' ' + esc(rs(totalBaqi)) : '') + '</span>';
+  $("addDueBtn").textContent = L.addDue;
+  const box = $("duesList");
+  if (!rows.length){
+    box.innerHTML = '<div class="duesempty">🤝 ' + esc(L.duesEmpty) + '</div>';
+    return;
+  }
+  box.innerHTML = rows.map(r => {
+    const done = r.baqi <= 0;
+    return '<div class="row due" data-due-edit="' + r.due.id + '" role="button" tabindex="0">'
+      + '<div class="ic ' + (done ? 'done' : 'due') + '">' + (done ? '✅' : '🤝') + '</div>'
+      + '<div class="mid"><div class="name" dir="auto">' + esc(r.due.name) + '</div>'
+      + '<div class="sub">' + esc(L.dueKul) + ' ' + esc(rs(r.due.total).slice(3))
+      + (r.paid > 0 ? ' • diye ' + esc(rs(r.paid).slice(3)) : '') + '</div></div>'
+      + (done
+          ? '<div class="money done">' + esc(L.dueDone) + '</div>'
+          : '<div class="money due">' + esc(rs(r.baqi)) + '</div>'
+            + '<button class="paybtn" data-due-pay="' + r.due.id + '" type="button">' + esc(L.duePay) + '</button>')
+      + '</div>';
+  }).join("");
+}
+
+function openSheet(type, item, personId){
   sheetType = type; editId = item ? item.id : null;
   const L = t();
   $("sheetTitle").textContent = type==="in" ? L.sheetIn : L.sheetOut;
@@ -408,6 +535,25 @@ function openSheet(type, item){
   $("what").value = item ? item.what : "";
   $("date").value = item ? item.date : dayKey(new Date());
   $("date").max = dayKey(new Date());
+  /* Dene Hain wala select — sirf Paise Gaye mein */
+  const selPerson = personId || (item && item.personId) || "";
+  $("personWrap").style.display = type === "out" ? "block" : "none";
+  $("personLbl").textContent = L.personLbl;
+  let opts = '<option value="">' + esc(L.personNone) + '</option>';
+  for (const d of cleanDues(dues)){
+    const avail = dueRemaining(d, item ? item.id : null);
+    if (avail > 0 || d.id === selPerson)
+      opts += '<option value="' + d.id + '">' + esc(d.name) + ' — ' + esc(L.dueBaqi) + ' ' + esc(rs(avail)) + '</option>';
+  }
+  if (selPerson && !dueById(selPerson) && item)
+    opts += '<option value="' + selPerson + '">' + esc(item.personName || L.dues) + ' — ' + esc(L.dueBaqi) + ' ' + esc(rs(item.amount)) + '</option>';
+  $("person").innerHTML = opts;
+  $("person").value = selPerson ? String(selPerson) : "";
+  if (type === "out" && selPerson && !item){
+    const d = dueById(selPerson);
+    if (d && !$("what").value) $("what").value = d.name + L.dueSuffix;
+  }
+  updateCap();
   const chips = type==="in" ? L.chipsIn : L.chipsOut;
   $("chips").innerHTML = chips.map(c => '<button type="button" class="chip">'+esc(c)+'</button>').join("");
   for (const ch of $("chips").children) ch.onclick = () => { $("what").value = ch.textContent; $("amount").focus(); };
@@ -417,13 +563,50 @@ function openSheet(type, item){
   fitSheets();
   setTimeout(() => { $("amount").focus({preventScroll:true}); keepVisible($("amount")); }, 300);
 }
+/* Cap: jiske jitne baqi hain, us se zyada nahi de sakte — Save band ho jata hai. */
+function personAvail(personId){
+  const due = dueById(personId);
+  if (due) return {name: due.name, avail: dueRemaining(due, editId)};
+  const it = editId ? items.find(i => i.id === editId) : null;
+  if (it && it.personId === personId) return {name: it.personName || t().dues, avail: it.amount};
+  return null;
+}
+function updateCap(){
+  const msg = $("capMsg"), save = $("saveBtn");
+  $("chips").style.display = sheetType === "out" && $("person").value ? "none" : "flex";
+  if (sheetType !== "out" || !$("person").value){
+    msg.textContent = ""; msg.className = "capmsg";
+    $("amount").removeAttribute("max"); save.disabled = false; return;
+  }
+  const info = personAvail(Number($("person").value));
+  if (!info){ msg.textContent = ""; save.disabled = false; return; }
+  $("amount").max = info.avail;
+  const amount = parseFloat($("amount").value) || 0;
+  if (amount > info.avail + 0.001){
+    msg.textContent = t().personOver(info.name, info.avail);
+    msg.className = "capmsg err"; save.disabled = true;
+  } else {
+    msg.textContent = t().personCap(info.name, info.avail);
+    msg.className = "capmsg"; save.disabled = false;
+  }
+}
+$("person").addEventListener("change", () => {
+  const L = t(), pid = $("person").value ? Number($("person").value) : null;
+  const due = pid ? dueById(pid) : null;
+  if (due && (!$("what").value.trim() || $("what").value.trim().endsWith(L.dueSuffix.trim())))
+    $("what").value = due.name + L.dueSuffix;
+  updateCap();
+});
+$("amount").addEventListener("input", updateCap);
+
 function closeSheet(){
   if ($("famSheet").classList.contains("open") && famFirstLoad) markCodeSeen();
   famFirstLoad = false;
   $("veil").classList.remove("open");
   $("sheet").classList.remove("open");
   $("famSheet").classList.remove("open");
-  editId = null;
+  $("dueSheet").classList.remove("open");
+  editId = null; dueEditId = null;
   if (document.activeElement) document.activeElement.blur();
 }
 
@@ -433,7 +616,7 @@ function fitSheets(){
   const vv = window.visualViewport;
   const vh = vv ? vv.height : window.innerHeight;
   const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
-  for (const sh of [$("sheet"), $("famSheet")]){
+  for (const sh of [$("sheet"), $("famSheet"), $("dueSheet")]){
     if (!sh.classList.contains("open")) continue;
     sh.style.bottom = kb + "px";
     sh.style.maxHeight = Math.max(240, vh - 8) + "px";
@@ -445,7 +628,7 @@ function keepVisible(el){
   if (!sh) return;
   fitSheets();
   requestAnimationFrame(() => {
-    if (el.id === "amount" || el.id === "famCode"){ sh.scrollTop = 0; return; }
+    if (el.id === "amount" || el.id === "famCode" || el.id === "dueName" || el.id === "dueAmount"){ sh.scrollTop = 0; return; }
     el.scrollIntoView({block:"center", behavior:"smooth"});
   });
 }
@@ -457,7 +640,7 @@ if (window.visualViewport){
   visualViewport.addEventListener("scroll", fitSheets);
 }
 window.addEventListener("resize", fitSheets);
-for (const id of ["amount","what","date","famCode"]){
+for (const id of ["amount","what","date","famCode","person","dueName","dueAmount"]){
   $(id).addEventListener("focus", () => setTimeout(() => keepVisible($(id)), 350));
 }
 let toastTimer;
@@ -475,15 +658,29 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet()
 $("saveBtn").onclick = () => {
   const L = t();
   const amount = parseFloat($("amount").value);
-  const what = $("what").value.trim();
+  let what = $("what").value.trim();
   const date = $("date").value || dayKey(new Date());
   if (!amount || amount <= 0){ toast(L.needAmt); $("amount").focus(); return; }
+  const personId = sheetType === "out" && $("person").value ? Number($("person").value) : null;
+  const pInfo = personId ? personAvail(personId) : null;
+  if (personId && (!pInfo || amount > pInfo.avail + 0.001)){
+    updateCap();
+    toast(pInfo ? L.personOver(pInfo.name, pInfo.avail) : L.needAmt);
+    $("amount").focus(); return;
+  }
+  if (!what && pInfo) what = pInfo.name + L.dueSuffix;
   if (!what){ toast(L.needWhat); $("what").focus(); return; }
   if (editId){
     const it = items.find(i => i.id === editId);
-    if (it){ it.type = sheetType; it.amount = amount; it.what = what; it.date = date; it.updatedAt = Date.now(); }
+    if (it){
+      it.type = sheetType; it.amount = amount; it.what = what; it.date = date; it.updatedAt = Date.now();
+      if (personId){ it.personId = personId; it.personName = pInfo.name; }
+      else { delete it.personId; delete it.personName; }
+    }
   } else {
-    items.push({ id: Date.now(), type: sheetType, amount, what, date, updatedAt: Date.now() });
+    const it = { id: newId(), type: sheetType, amount, what, date, updatedAt: Date.now() };
+    if (personId){ it.personId = personId; it.personName = pInfo.name; }
+    items.push(it);
   }
   save();
   const d = new Date(date+"T00:00:00");
@@ -510,6 +707,68 @@ $("list").addEventListener("click", e => {
   }
 });
 
+/* Dene Hain add / edit — kul ghalat likha ho (5,500 ki jagah 5,000) to yahan theek karo.
+   Kul, de diye hue paison se kam nahi ho sakta. */
+function openDueSheet(due){
+  dueEditId = due ? due.id : null;
+  const L = t();
+  $("dueSheetTitle").textContent = due ? L.dueTitleEdit : L.dueTitleAdd;
+  $("dueSheetHint").textContent = L.dueHint;
+  $("dueNameLbl").textContent = L.dueNameLbl;
+  $("dueName").placeholder = L.dueNamePh;
+  $("dueAmtLbl").textContent = L.dueAmtLbl;
+  $("dueSaveBtn").textContent = L.save;
+  $("dueCancelBtn").textContent = L.cancel;
+  $("dueDeleteBtn").textContent = L.dueDel;
+  $("dueDeleteBtn").style.display = due ? "block" : "none";
+  $("dueName").value = due ? due.name : "";
+  $("dueAmount").value = due ? due.total : "";
+  $("dueInfo").textContent = due && paidFor(due.id) > 0
+    ? L.dueInfo(paidFor(due.id), dueRemaining(due)) : "";
+  $("veil").classList.add("open");
+  $("dueSheet").classList.add("open");
+  $("dueSheet").scrollTop = 0;
+  fitSheets();
+  setTimeout(() => { $(due ? "dueAmount" : "dueName").focus({preventScroll:true});
+                     keepVisible($(due ? "dueAmount" : "dueName")); }, 300);
+}
+$("addDueBtn").onclick = () => openDueSheet(null);
+$("dueCancelBtn").onclick = closeSheet;
+$("dueSaveBtn").onclick = () => {
+  const L = t();
+  const name = $("dueName").value.trim();
+  const total = parseFloat($("dueAmount").value);
+  if (!name){ toast(L.needName); $("dueName").focus(); return; }
+  if (!total || total <= 0){ toast(L.needAmt); $("dueAmount").focus(); return; }
+  if (dueEditId){
+    const paid = paidFor(dueEditId);
+    if (total < paid - 0.001){ toast(L.dueTooLow(paid)); $("dueAmount").focus(); return; }
+    const d = dueById(dueEditId);
+    if (d){ d.name = name; d.total = total; d.updatedAt = Date.now(); }
+  } else {
+    dues.push({id: newId(), name, total, updatedAt: Date.now()});
+  }
+  save(); closeSheet(); render(); toast(L.dueSaved);
+};
+$("dueDeleteBtn").onclick = () => {
+  if (!dueEditId || !confirm(t().dueDelQ)) return;
+  const id = dueEditId;
+  dues = dues.filter(d => d.id !== id);
+  duesDeleted.push({id, at: Date.now()});
+  for (const i of items)
+    if (i.personId === id){ delete i.personId; delete i.personName; i.updatedAt = Date.now(); }
+  save(); closeSheet(); render(); toast(t().dueDeleted);
+};
+$("duesList").addEventListener("click", e => {
+  const pay = e.target.closest("[data-due-pay]");
+  if (pay){ e.stopPropagation(); openSheet("out", null, Number(pay.dataset.duePay)); return; }
+  const row = e.target.closest("[data-due-edit]");
+  if (row){
+    const d = dueById(Number(row.dataset.dueEdit));
+    if (d) openDueSheet(d);
+  }
+});
+
 $("prevM").onclick = () => { view.setMonth(view.getMonth()-1); render(); };
 $("nextM").onclick = () => { view.setMonth(view.getMonth()+1); render(); };
 
@@ -523,6 +782,11 @@ function reportPages(){
   const W = 1240, H = 1754, per = 26, pages = [];
   const chunks = [];
   for (let i = 0; i < Math.max(1, list.length); i += per) chunks.push(list.slice(i, i + per));
+  const dueRows = cleanDues(dues).map(d => ({d, paid:paidFor(d.id), baqi:dueRemaining(d)}))
+    .sort((a,b) => (a.baqi > 0 ? 0 : 1) - (b.baqi > 0 ? 0 : 1) || a.d.id - b.d.id);
+  const dueChunks = [];
+  for (let i = 0; i < dueRows.length; i += per) dueChunks.push(dueRows.slice(i, i + per));
+  const totalPages = chunks.length + dueChunks.length;
   chunks.forEach((rows, pi) => {
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     const x = c.getContext("2d");
@@ -573,7 +837,48 @@ function reportPages(){
     }
     x.fillStyle = "#8aa393"; x.font = "600 30px system-ui, sans-serif";
     x.fillText("Kharcha • Paise Aaye, Paise Gaye", 70, H - 60);
-    x.textAlign = "right"; x.fillText((pi + 1) + " / " + chunks.length, W - 70, H - 60); x.textAlign = "left";
+    x.textAlign = "right"; x.fillText((pi + 1) + " / " + totalPages, W - 70, H - 60); x.textAlign = "left";
+    pages.push(c);
+  });
+  /* Aakhri page(s): Dene Hain — kis ke kitne baqi */
+  dueChunks.forEach((rows, di) => {
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#b54708"; x.fillRect(0, 0, W, 210);
+    x.fillStyle = "#ffffff"; x.font = "800 64px system-ui, sans-serif";
+    x.fillText("Dene Hain — baqi", 70, 95);
+    x.font = "600 42px system-ui, sans-serif";
+    const totalBaqi = dueRows.reduce((sum,r) => sum + r.baqi, 0);
+    x.fillText(mName + "   •   Kul baqi " + rs(totalBaqi), 70, 160);
+    let y = 300;
+    x.font = "700 32px system-ui, sans-serif"; x.fillStyle = "#5b7264";
+    x.fillText("Kis ke", 70, y); x.fillText("Kul / de diye", 520, y);
+    x.textAlign = "right"; x.fillText("Baqi", W - 70, y); x.textAlign = "left";
+    y += 26; x.strokeStyle = "#f3d9b8"; x.lineWidth = 3;
+    x.beginPath(); x.moveTo(70, y); x.lineTo(W - 70, y); x.stroke(); y += 58;
+    for (const r of rows){
+      x.fillStyle = "#12241a"; x.font = "700 40px system-ui, sans-serif";
+      let name = r.d.name;
+      while (x.measureText(name).width > 400 && name.length > 3) name = name.slice(0, -2);
+      if (name !== r.d.name) name += "…";
+      x.fillText(name, 70, y);
+      x.fillStyle = "#33503f"; x.font = "600 36px system-ui, sans-serif";
+      x.fillText(rs(r.d.total) + " / " + rs(r.paid), 520, y);
+      x.textAlign = "right";
+      x.fillStyle = r.baqi > 0 ? "#b54708" : "#0b8a4b";
+      x.font = "800 40px system-ui, sans-serif";
+      x.fillText(r.baqi > 0 ? rs(r.baqi) : L.dueDone, W - 70, y);
+      x.textAlign = "left";
+      y += 52;
+      x.strokeStyle = "#f7efe4"; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(70, y - 34); x.lineTo(W - 70, y - 34); x.stroke();
+    }
+    x.fillStyle = "#8aa393"; x.font = "600 30px system-ui, sans-serif";
+    x.fillText("Kharcha • Paise Aaye, Paise Gaye", 70, H - 60);
+    x.textAlign = "right";
+    x.fillText((chunks.length + di + 1) + " / " + totalPages, W - 70, H - 60);
+    x.textAlign = "left";
     pages.push(c);
   });
   return { pages, mName };
@@ -717,8 +1022,12 @@ function cleanItems(arr){
   return arr.filter(i => i && typeof i.id === "number" && (i.type === "in" || i.type === "out")
       && typeof i.amount === "number" && i.amount > 0 && typeof i.what === "string"
       && typeof i.date === "string")
-    .map(i => ({id:i.id, type:i.type, amount:i.amount, what:String(i.what).slice(0,80),
-                date:i.date, updatedAt: typeof i.updatedAt === "number" ? i.updatedAt : i.id}));
+    .map(i => {
+      const o = {id:i.id, type:i.type, amount:i.amount, what:String(i.what).slice(0,80),
+                 date:i.date, updatedAt: typeof i.updatedAt === "number" ? i.updatedAt : i.id};
+      if (typeof i.personId === "number"){ o.personId = i.personId; o.personName = String(i.personName || "").slice(0,80); }
+      return o;
+    });
 }
 function mergeData(remote){
   const byId = new Map();
@@ -733,11 +1042,27 @@ function mergeData(remote){
     if (d && typeof d.id === "number") delMap.set(d.id, Math.max(delMap.get(d.id) || 0, d.at || 0));
   deleted = [...delMap.entries()].map(([id, at]) => ({id, at})).slice(-500);
   items = [...byId.values()].filter(i => !(delMap.get(i.id) >= (i.updatedAt || i.id)));
+  /* Dene Hain bhi family mein ek jaisa. Purani app ka data aaye (dues na hon) to apna na ude. */
+  if (remote && (Array.isArray(remote.dues) || Array.isArray(remote.duesDeleted))){
+    const dueMap = new Map();
+    for (const d of cleanDues(dues)) dueMap.set(d.id, d);
+    for (const d of cleanDues(remote.dues)){
+      const old = dueMap.get(d.id);
+      if (!old || (d.updatedAt || 0) >= (old.updatedAt || 0)) dueMap.set(d.id, d);
+    }
+    const ddMap = new Map();
+    for (const d of duesDeleted) if (d && typeof d.id === "number") ddMap.set(d.id, Math.max(ddMap.get(d.id) || 0, d.at || 0));
+    for (const d of (Array.isArray(remote.duesDeleted) ? remote.duesDeleted : []))
+      if (d && typeof d.id === "number") ddMap.set(d.id, Math.max(ddMap.get(d.id) || 0, d.at || 0));
+    duesDeleted = [...ddMap.entries()].map(([id, at]) => ({id, at})).slice(-500);
+    dues = [...dueMap.values()].filter(d => !(ddMap.get(d.id) >= (d.updatedAt || d.id)));
+  }
   saveLocal();
 }
 let famSessions = [], lastPublished = "", publishTimer = null;
 function familyPayload(){
-  return JSON.stringify({v:1, code:family, updatedAt:Date.now(), items:cleanItems(items), deleted});
+  return JSON.stringify({v:2, code:family, updatedAt:Date.now(), items:cleanItems(items), deleted,
+                         dues:cleanDues(dues), duesDeleted});
 }
 function publishFamily(){
   if (!family) return;
@@ -759,11 +1084,14 @@ function startFamilySync(){
       if (family !== code || payload === lastPublished) return;
       let remote; try { remote = JSON.parse(payload); } catch(e){ return; }
       if (!remote || remote.code !== code) return;
-      const before = JSON.stringify(cleanItems(items)) + JSON.stringify(deleted);
+      const snap = () => JSON.stringify([cleanItems(items), deleted, cleanDues(dues), duesDeleted]);
+      const before = snap();
       mergeData(remote);
-      const after = JSON.stringify(cleanItems(items)) + JSON.stringify(deleted);
+      const after = snap();
       render();
-      if (before !== after && after !== JSON.stringify(cleanItems(remote.items)) + JSON.stringify(remote.deleted || []))
+      const remoteSnap = JSON.stringify([cleanItems(remote.items), remote.deleted || [],
+                                         cleanDues(remote.dues), remote.duesDeleted || []]);
+      if (before !== after && after !== remoteSnap)
         publishFamily();
     }, () => {
       const live = famSessions.some(s => s.subacked);
@@ -831,12 +1159,12 @@ async function famAction(make){
     await new Promise(r => setTimeout(r, 1600));
     sessions.forEach(s => s.close());
     if (!switching){ /* phone ka maujooda hisaab nayi family mein jayega */ }
-    else { items = []; deleted = []; saveLocal(); }
+    else { items = []; deleted = []; dues = []; duesDeleted = []; saveLocal(); }
     setFamily(code); publishFamily();
     famMsg(L.famMade, "ok"); toast(L.famMade);
   } else {
     if (!switching && res.data) mergeData(res.data);       /* pehli dafa: phone + family dono mil jayen */
-    else if (res.data){ items = []; deleted = []; mergeData(res.data); }  /* doosri family: sirf usi ka hisaab */
+    else if (res.data){ items = []; deleted = []; dues = []; duesDeleted = []; mergeData(res.data); }  /* doosri family: sirf usi ka hisaab */
     setFamily(code); publishFamily();
     famMsg(L.famJoined, "ok"); toast(L.famJoined);
   }
