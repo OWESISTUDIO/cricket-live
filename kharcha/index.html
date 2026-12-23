@@ -16,8 +16,12 @@
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Nastaliq Urdu","Noto Naskh Arabic",sans-serif;
     background:#eef7f1;color:#12241a;min-height:100dvh;
   }
-  .wrap{max-width:480px;margin:0 auto;padding:14px 16px 110px}
-  header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px}
+  .wrap{max-width:480px;margin:0 auto;padding:0 16px 110px}
+  /* Top bar fixed: scroll karne par bhi Kharcha + Settings upar chipke rahenge */
+  header{position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;
+    background:rgba(238,247,241,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(216,232,221,.95)}
   .brand{display:flex;align-items:center;gap:10px;min-width:0}
   .brand>div{min-width:0}
   .logo{flex:none;width:46px;height:44px;border-radius:14px;background:linear-gradient(145deg,#0b8a4b,#12b76a);
@@ -29,7 +33,7 @@
     padding:9px 15px;font-size:14.5px;font-weight:800;color:#0b8a4b;cursor:pointer;font-family:inherit;flex:none}
   .settingsbtn:active{background:#dcf5e6}
 
-  .monthbar{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}
+  .monthbar{display:flex;align-items:center;justify-content:space-between;margin:12px 0 12px}
   .monthbar button{width:42px;height:42px;border-radius:14px;border:1px solid #d8e8dd;background:#fff;font-size:20px;cursor:pointer;color:#12241a}
   .monthbar button:disabled{opacity:.35}
   .month{text-align:center}
@@ -55,13 +59,18 @@
 
   .bigbtns{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin:14px 0 6px}
   /* Dene Hain ka chhota button — dono bade buttonon ke beech mein */
-  .duemid{width:66px;align-self:center;border:0;border-radius:20px;padding:14px 4px;color:#fff;
+  .duemid{position:relative;width:66px;align-self:center;border:0;border-radius:20px;padding:14px 4px;color:#fff;
     background:linear-gradient(150deg,#dc6803,#b54708);cursor:pointer;font-family:inherit;text-align:center;
     box-shadow:0 8px 18px rgba(181,71,8,.35)}
   .duemid:active{transform:scale(.96)}
   .duemid .sign{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.95);
     display:flex;align-items:center;justify-content:center;font-size:16px;margin:0 auto 6px}
   .duemid b{font-size:14.5px;display:block;line-height:1.25}
+  /* kitno ke paise baqi hain — chhota sa number button ke kone par */
+  .duebadge{position:absolute;top:-8px;right:-8px;min-width:25px;height:25px;padding:0 6px;border-radius:999px;
+    background:#fff;color:#b54708;border:2px solid #b54708;font-size:12.5px;font-weight:800;
+    display:none;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(181,71,8,.35)}
+  .duebadge.show{display:flex}
   .big{border:0;border-radius:22px;padding:16px 14px;color:#fff;text-align:left;cursor:pointer;
     box-shadow:0 10px 22px rgba(0,0,0,.16);font-family:inherit}
   .big:active{transform:scale(.98)}
@@ -91,9 +100,13 @@
   .money.in{color:#0b8a4b}.money.out{color:#d92d20}
   .del{border:0;background:#f4f8f5;color:#8aa393;width:34px;height:34px;border-radius:11px;font-size:16px;cursor:pointer;flex:none}
 
-  /* Dene Hain — bade button waisay hi, ye neeche chhoti si list hai */
-  .duesec{margin-top:18px}
-  .duesempty{background:#fff;border:1.5px dashed #f3d9b8;border-radius:18px;padding:16px 18px;color:#5b7264;font-size:14px;line-height:1.7}
+  /* Dene Hain sirf ek jagah: beech wala button. List usi ki sheet mein khulti hai. */
+  .duesempty{background:#fffaf3;border:1.5px dashed #f3d9b8;border-radius:18px;padding:18px;color:#5b7264;font-size:14.5px;line-height:1.7;text-align:center}
+  #duesList{margin-top:4px}
+  #duesList .row{background:#fffaf3;border-color:#f3d9b8}
+  .addduebig{width:100%;border:0;border-radius:18px;padding:16px;font-size:17px;font-weight:800;color:#fff;
+    background:#b54708;cursor:pointer;font-family:inherit;margin-top:12px}
+  .addduebig:active{background:#93390a}
   .due{cursor:pointer}
   .ic.due{background:#fff1de}
   .ic.done{background:#dcf5e6}
@@ -188,8 +201,6 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     .big{padding:15px 11px}
     .big b{font-size:16.5px}
     .sec h2{font-size:16px}
-    .duesec h2{font-size:15px}
-    .duesec h2 span{font-size:12.5px}
     .share{padding:7px 10px;font-size:12.5px}
   }
 </style>
@@ -233,19 +244,14 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     <button class="big in" id="addIn" type="button">
       <span class="sign">+</span><b id="addInT"></b><span id="addInS"></span>
     </button>
-    <button class="duemid" id="addDueMid" type="button" aria-label="Dene Hain — naya add karo">
+    <button class="duemid" id="addDueMid" type="button" aria-label="Dene Hain kholo">
+      <span class="duebadge" id="dueBadge"></span>
       <span class="sign">🤝</span><b>Dene<br>Hain</b>
     </button>
     <button class="big out" id="addOut" type="button">
       <span class="sign">−</span><b id="addOutT"></b><span id="addOutS"></span>
     </button>
   </div>
-
-  <div class="sec duesec">
-    <h2 id="duesTitle"></h2>
-    <button class="share" id="addDueBtn" type="button"></button>
-  </div>
-  <div id="duesList"></div>
 
   <div class="sec">
     <h2 id="listTitle"></h2>
@@ -284,6 +290,15 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     <button class="save" id="saveBtn" type="button"></button>
     <button class="cancel" id="cancelBtn" type="button"></button>
   </div>
+</div>
+
+<div class="sheet" id="duesSheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <h3 id="duesSheetTitle" class="due"></h3>
+  <p class="hint" id="duesSheetHint"></p>
+  <div id="duesList"></div>
+  <button class="addduebig" id="addDueBtn" type="button"></button>
+  <button class="cancel" id="duesCancelBtn" type="button"></button>
 </div>
 
 <div class="sheet" id="dueSheet" role="dialog" aria-modal="true">
@@ -340,6 +355,7 @@ let famLive = false;
 const lang = "ur";           // sirf Urdu (Roman Urdu + Urdu script)
 let view = new Date(); view.setDate(1);
 let sheetType = "out", editId = null, dueEditId = null;
+let duesReturn = false, payFromDues = false;  // Dene Hain sheet se aaye hon to Cancel/Save par wahin wapis
 
 const T = {
   ur: {
@@ -376,8 +392,10 @@ const T = {
     months:["January","February","March","April","May","June","July","August","September","October","November","December"],
     months2:["جنوری","فروری","مارچ","اپریل","مئی","جون","جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"],
     shareHead:m=>"Kharcha — "+m, shareIn:"Paise Aaye", shareOut:"Paise Gaye", shareBal:"Balance",
-    dues:"Dene Hain", duesU:"دینے ہیں", addDue:"+ Naya",
-    duesEmpty:"Kisi ke paise dene hon to yahan likho — naam aur kitne. Dete waqt naam select karoge, baqi se zyada nahi de sakoge.",
+    dues:"Dene Hain", duesU:"دینے ہیں", addDue:"+ Naya add karo",
+    duesEmpty:"Abhi kisi ke paise dene nahi hain. Neeche + Naya dabao — naam aur kitne dene hain likho. Dete waqt naam select karoge, baqi se zyada nahi de sakoge.",
+    duesTotal:amt=>"Kul baqi "+amt+" dene hain. Diya dabao to naam select ho jayega, baqi se zyada nahi de sakoge.",
+    duesNone:"Abhi kuch dena baqi nahi hai.",
     dueKul:"Kul", duePaid:"de diye", dueBaqi:"baqi", dueDone:"Ho gaya ✓", duePay:"Diya",
     dueTitleAdd:"Dene Hain — naya", dueTitleEdit:"Dene Hain — edit karo",
     dueHint:"Kis ke kitne paise dene hain? Ghalat likha jaye to baad mein edit kar sakte ho.",
@@ -518,11 +536,16 @@ function renderDues(){
   const rows = dues.map(d => ({due:d, paid:paidFor(d.id), baqi:dueRemaining(d)}))
     .sort((a,b) => (a.baqi > 0 ? 0 : 1) - (b.baqi > 0 ? 0 : 1) || a.due.id - b.due.id);
   const totalBaqi = rows.reduce((sum,r) => sum + r.baqi, 0);
-  $("duesTitle").innerHTML = esc(L.dues) + ' <span>' + esc(L.duesU)
-    + (totalBaqi > 0 ? ' • ' + esc(L.dueBaqi) + ' ' + esc(rs(totalBaqi)) : '') + '</span>';
+  const pending = rows.filter(r => r.baqi > 0).length;
+  $("duesSheetTitle").textContent = L.dues + " • " + L.duesU;
+  $("duesSheetHint").textContent = totalBaqi > 0 ? L.duesTotal(rs(totalBaqi)) : L.duesNone;
   $("addDueBtn").textContent = L.addDue;
+  $("duesCancelBtn").textContent = L.cancel;
+  const badge = $("dueBadge");
+  badge.textContent = pending;
+  badge.classList.toggle("show", pending > 0);
   $("addDueMid").setAttribute("aria-label",
-    L.dues + (totalBaqi > 0 ? " — " + L.dueBaqi + " " + rs(totalBaqi) : "") + " — naya add karo");
+    L.dues + (totalBaqi > 0 ? " — " + L.dueBaqi + " " + rs(totalBaqi) : "") + " — kholo");
   const box = $("duesList");
   if (!rows.length){
     box.innerHTML = '<div class="duesempty">🤝 ' + esc(L.duesEmpty) + '</div>';
@@ -544,6 +567,7 @@ function renderDues(){
 }
 
 function openSheet(type, item, personId){
+  if (item || !personId) payFromDues = false;
   sheetType = type; editId = item ? item.id : null;
   const L = t();
   $("sheetTitle").textContent = type==="in" ? L.sheetIn : L.sheetOut;
@@ -631,8 +655,9 @@ function closeSheet(){
   $("veil").classList.remove("open");
   $("sheet").classList.remove("open");
   $("famSheet").classList.remove("open");
+  $("duesSheet").classList.remove("open");
   $("dueSheet").classList.remove("open");
-  editId = null; dueEditId = null;
+  editId = null; dueEditId = null; duesReturn = false; payFromDues = false;
   if (document.activeElement) document.activeElement.blur();
 }
 
@@ -642,7 +667,7 @@ function fitSheets(){
   const vv = window.visualViewport;
   const vh = vv ? vv.height : window.innerHeight;
   const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
-  for (const sh of [$("sheet"), $("famSheet"), $("dueSheet")]){
+  for (const sh of [$("sheet"), $("famSheet"), $("duesSheet"), $("dueSheet")]){
     if (!sh.classList.contains("open")) continue;
     sh.style.bottom = kb + "px";
     sh.style.maxHeight = Math.max(240, vh - 8) + "px";
@@ -678,7 +703,7 @@ function toast(msg){
 $("addIn").onclick = () => openSheet("in");
 $("addOut").onclick = () => openSheet("out");
 $("veil").onclick = closeSheet;
-$("cancelBtn").onclick = closeSheet;
+$("cancelBtn").onclick = () => { if (payFromDues){ payFromDues = false; openDuesSheet(); } else closeSheet(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
 for (const g of document.querySelectorAll(".grab")) g.onclick = closeSheet;
 
@@ -736,7 +761,21 @@ $("list").addEventListener("click", e => {
 
 /* Dene Hain add / edit — kul ghalat likha ho (5,500 ki jagah 5,000) to yahan theek karo.
    Kul, de diye hue paison se kam nahi ho sakta. */
-function openDueSheet(due){
+/* Dene Hain ki ek hi jagah: beech wala button -> ye sheet (list + Naya + Diya + edit) */
+function openDuesSheet(){
+  duesReturn = false; payFromDues = false;
+  renderDues();
+  $("sheet").classList.remove("open");
+  $("dueSheet").classList.remove("open");
+  $("famSheet").classList.remove("open");
+  $("veil").classList.add("open");
+  $("duesSheet").classList.add("open");
+  $("duesSheet").scrollTop = 0;
+  fitSheets();
+}
+function openDueSheet(due, fromList){
+  duesReturn = !!fromList;
+  $("duesSheet").classList.remove("open");
   dueEditId = due ? due.id : null;
   const L = t();
   $("dueSheetTitle").textContent = due ? L.dueTitleEdit : L.dueTitleAdd;
@@ -759,9 +798,10 @@ function openDueSheet(due){
   setTimeout(() => { $(due ? "dueAmount" : "dueName").focus({preventScroll:true});
                      keepVisible($(due ? "dueAmount" : "dueName")); }, 300);
 }
-$("addDueBtn").onclick = () => openDueSheet(null);
-$("addDueMid").onclick = () => openDueSheet(null);
-$("dueCancelBtn").onclick = closeSheet;
+$("addDueBtn").onclick = () => openDueSheet(null, true);
+$("addDueMid").onclick = openDuesSheet;
+$("duesCancelBtn").onclick = closeSheet;
+$("dueCancelBtn").onclick = () => { if (duesReturn) openDuesSheet(); else closeSheet(); };
 $("dueSaveBtn").onclick = () => {
   const L = t();
   const name = $("dueName").value.trim();
@@ -776,7 +816,9 @@ $("dueSaveBtn").onclick = () => {
   } else {
     dues.push({id: newId(), name, total, updatedAt: Date.now()});
   }
-  save(); closeSheet(); render(); toast(L.dueSaved);
+  save(); render();
+  if (duesReturn) openDuesSheet(); else closeSheet();
+  toast(L.dueSaved);
 };
 $("dueDeleteBtn").onclick = () => {
   if (!dueEditId || !confirm(t().dueDelQ)) return;
@@ -785,15 +827,19 @@ $("dueDeleteBtn").onclick = () => {
   duesDeleted.push({id, at: Date.now()});
   for (const i of items)
     if (i.personId === id){ delete i.personId; delete i.personName; i.updatedAt = Date.now(); }
-  save(); closeSheet(); render(); toast(t().dueDeleted);
+  save(); render();
+  if (duesReturn) openDuesSheet(); else closeSheet();
+  toast(t().dueDeleted);
 };
 $("duesList").addEventListener("click", e => {
   const pay = e.target.closest("[data-due-pay]");
-  if (pay){ e.stopPropagation(); openSheet("out", null, Number(pay.dataset.duePay)); return; }
+  if (pay){ e.stopPropagation(); payFromDues = true;
+    $("duesSheet").classList.remove("open");
+    openSheet("out", null, Number(pay.dataset.duePay)); return; }
   const row = e.target.closest("[data-due-edit]");
   if (row){
     const d = dueById(Number(row.dataset.dueEdit));
-    if (d) openDueSheet(d);
+    if (d) openDueSheet(d, true);
   }
 });
 
