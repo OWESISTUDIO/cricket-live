@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b8a4b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Kharcha — خرچہ | Paise Aaye, Paise Gaye</title>
+<meta name="description" content="Sab se easy kharcha tracker. Paise Aaye, Paise Gaye — bas amount aur kis cheez ke liye likho. Urdu + English.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Nastaliq Urdu","Noto Naskh Arabic",sans-serif;
+    background:#eef7f1;color:#12241a;min-height:100dvh;
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:14px 16px 110px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{flex:none;width:46px;height:44px;border-radius:14px;background:linear-gradient(145deg,#0b8a4b,#12b76a);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:19px;font-weight:800;
+    box-shadow:0 6px 16px rgba(11,138,75,.35)}
+  .brand h1{margin:0;font-size:22px;line-height:1.1}
+  .brand p{margin:2px 0 0;font-size:13px;color:#5b7264}
+  .lang{display:flex;background:#fff;border:1px solid #d8e8dd;border-radius:999px;padding:3px}
+  .lang button{border:0;background:transparent;padding:7px 13px;border-radius:999px;font-size:14px;font-weight:700;color:#5b7264;cursor:pointer}
+  .lang button.on{background:#0b8a4b;color:#fff}
+
+  .monthbar{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}
+  .monthbar button{width:42px;height:42px;border-radius:14px;border:1px solid #d8e8dd;background:#fff;font-size:20px;cursor:pointer;color:#12241a}
+  .monthbar button:disabled{opacity:.35}
+  .month{text-align:center}
+  .month b{font-size:19px;display:block;line-height:1.15}
+  .month span{font-size:13px;color:#0b8a4b;font-weight:600}
+
+  .card{background:linear-gradient(150deg,#0b8a4b,#0a6e3c 60%,#085c32);color:#fff;border-radius:24px;
+    padding:20px;box-shadow:0 14px 30px rgba(8,92,50,.30);position:relative;overflow:hidden}
+  .card::after{content:"";position:absolute;right:-70px;top:-70px;width:200px;height:200px;border-radius:50%;
+    background:rgba(255,255,255,.10)}
+  .card .lbl{font-size:14px;opacity:.92;line-height:2}
+  .balance{font-size:42px;font-weight:800;letter-spacing:-.5px;margin:2px 0 4px;word-break:break-all}
+  .balance.neg{color:#ffd9d4}
+  .split{display:flex;gap:0;margin-top:14px;border-top:1px solid rgba(255,255,255,.25);padding-top:14px;position:relative;z-index:1}
+  .split>div{flex:1;min-width:0}
+  .split>div+div{border-left:1px solid rgba(255,255,255,.25);padding-left:16px}
+  .split .t{font-size:13px;line-height:1.9;opacity:.92;display:flex;align-items:center;gap:6px}
+  .dot{width:22px;height:22px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
+  .dot.in{color:#0b8a4b}.dot.out{color:#e23b2e}
+  .split .amt{font-size:21px;font-weight:800;margin-top:3px;word-break:break-all}
+  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.25);margin-top:16px;overflow:hidden;position:relative;z-index:1;display:none}
+  .bar i{display:block;height:100%;background:#7ee2ae;border-radius:99px;transition:width .4s}
+
+  .bigbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 6px}
+  .big{border:0;border-radius:22px;padding:18px 16px;color:#fff;text-align:left;cursor:pointer;
+    box-shadow:0 10px 22px rgba(0,0,0,.16);font-family:inherit}
+  .big:active{transform:scale(.98)}
+  .big.in{background:linear-gradient(150deg,#12b76a,#0b8a4b)}
+  .big.out{background:linear-gradient(150deg,#f04438,#d92d20)}
+  .big .sign{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin-bottom:10px}
+  .big.in .sign{color:#0b8a4b}.big.out .sign{color:#d92d20}
+  .big b{font-size:21px;display:block;line-height:1.15}
+  .big span{font-size:15px;opacity:.95;display:block;margin-top:2px;line-height:2}
+  .big small{font-size:12px;opacity:.85;display:block;margin-top:2px}
+
+  .sec{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}
+  .sec h2{margin:0;font-size:18px;line-height:1.9;flex:1;min-width:0}
+  .sec h2 span{color:#5b7264;font-weight:600;font-size:14px}
+  .share{border:1px solid #bfe3cd;background:#fff;color:#0b8a4b;font-weight:700;font-size:13px;
+    padding:8px 13px;border-radius:999px;cursor:pointer;font-family:inherit;white-space:nowrap;flex:none}
+
+  .day{font-size:13px;font-weight:700;color:#5b7264;margin:16px 2px 8px}
+  .row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e2efe6;border-radius:18px;
+    padding:13px 14px;margin-bottom:9px;cursor:pointer}
+  .ic{width:44px;height:44px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-size:21px}
+  .ic.in{background:#dcf5e6}.ic.out{background:#ffe3e0}
+  .row .mid{flex:1;min-width:0}
+  .row .name{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .sub{font-size:12.5px;color:#5b7264;margin-top:1px;line-height:1.9}
+  .row .money{font-weight:800;font-size:16.5px;text-align:right;white-space:nowrap}
+  .money.in{color:#0b8a4b}.money.out{color:#d92d20}
+  .del{border:0;background:#f4f8f5;color:#8aa393;width:34px;height:34px;border-radius:11px;font-size:16px;cursor:pointer;flex:none}
+
+  .empty{background:#fff;border:1.5px dashed #bfe3cd;border-radius:22px;padding:34px 20px;text-align:center;color:#5b7264}
+  .empty .big-ic{font-size:44px;margin-bottom:8px}
+  .empty b{color:#12241a;font-size:17px;display:block;margin-bottom:4px}
+  .note{text-align:center;color:#8aa393;font-size:12.5px;margin-top:22px;line-height:1.6}
+
+  /* bottom sheet */
+  .veil{position:fixed;inset:0;background:rgba(10,30,18,.45);display:none;z-index:20}
+  .veil.open{display:block}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:#fff;border-radius:26px 26px 0 0;
+    padding:14px 20px calc(20px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;
+    transform:translateY(105%);transition:transform .28s ease;max-height:92dvh;overflow:auto}
+  .sheet.open{transform:none}
+  .grab{width:44px;height:5px;border-radius:99px;background:#d8e8dd;margin:0 auto 14px}
+  .sheet h3{margin:0 0 2px;font-size:22px}
+  .sheet h3.in{color:#0b8a4b}.sheet h3.out{color:#d92d20}
+  .sheet .hint{color:#5b7264;font-size:13.5px;margin:0 0 16px}
+  label.f{display:block;font-size:13.5px;font-weight:700;color:#33503f;margin:10px 0 7px;line-height:2}
+  .amountbox{display:flex;align-items:center;gap:8px;border:2px solid #d8e8dd;border-radius:18px;padding:6px 16px}
+  .amountbox:focus-within{border-color:#0b8a4b}
+  .amountbox.out:focus-within{border-color:#d92d20}
+  .amountbox span{font-size:22px;font-weight:800;color:#5b7264}
+  .amountbox input{flex:1;min-width:0;border:0;outline:0;font-size:34px;font-weight:800;padding:8px 0;font-family:inherit;color:#12241a;background:transparent}
+  input.txt,input.date{width:100%;border:2px solid #d8e8dd;border-radius:18px;padding:15px 16px;font-size:17px;font-family:inherit;outline:0;color:#12241a;background:#fff}
+  input.txt:focus,input.date:focus{border-color:#0b8a4b}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{border:1px solid #d8e8dd;background:#f4fbf6;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;color:#12241a}
+  .chip:active{background:#dcf5e6}
+  .save{width:100%;border:0;border-radius:18px;padding:17px;font-size:18px;font-weight:800;color:#fff;cursor:pointer;margin-top:20px;font-family:inherit}
+  .save.in{background:#0b8a4b}.save.out{background:#d92d20}
+  .save:disabled{opacity:.4}
+  .cancel{width:100%;border:0;background:transparent;padding:13px;font-size:15px;font-weight:700;color:#5b7264;cursor:pointer;font-family:inherit}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#12241a;color:#fff;
+    padding:13px 20px;border-radius:999px;font-weight:700;font-size:15px;z-index:30;transition:transform .3s;box-shadow:0 10px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+  .toast.show{transform:translate(-50%,0)}
+  [dir="rtl"] .split>div+div{border-left:0;border-right:1px solid rgba(255,255,255,.25);padding-left:0;padding-right:16px}
+  [dir="rtl"] .big{text-align:right}
+  [dir="rtl"] .row .money{text-align:left}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]{-moz-appearance:textfield;appearance:textfield}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">₨</div>
+      <div>
+        <h1 id="appName">Kharcha</h1>
+        <p id="tagline">Paise Aaye • Paise Gaye</p>
+      </div>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="langUr" type="button">اردو</button>
+      <button id="langEn" type="button">English</button>
+    </div>
+  </header>
+
+  <div class="monthbar">
+    <button id="prevM" type="button" aria-label="Previous month">‹</button>
+    <div class="month"><b id="monthName"></b><span id="monthName2"></span></div>
+    <button id="nextM" type="button" aria-label="Next month">›</button>
+  </div>
+
+  <section class="card" aria-label="Month total">
+    <div class="lbl" id="balLbl"></div>
+    <div class="balance" id="balance">Rs 0</div>
+    <div class="split">
+      <div>
+        <div class="t"><span class="dot in">↓</span><span id="inLbl"></span></div>
+        <div class="amt" id="totalIn">Rs 0</div>
+      </div>
+      <div>
+        <div class="t"><span class="dot out">↑</span><span id="outLbl"></span></div>
+        <div class="amt" id="totalOut">Rs 0</div>
+      </div>
+    </div>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+  </section>
+
+  <div class="bigbtns">
+    <button class="big in" id="addIn" type="button">
+      <span class="sign">+</span><b id="addInT"></b><span id="addInS"></span><small id="addInE"></small>
+    </button>
+    <button class="big out" id="addOut" type="button">
+      <span class="sign">−</span><b id="addOutT"></b><span id="addOutS"></span><small id="addOutE"></small>
+    </button>
+  </div>
+
+  <div class="sec">
+    <h2 id="listTitle"></h2>
+    <button class="share" id="shareBtn" type="button"></button>
+  </div>
+  <div id="list"></div>
+
+  <p class="note" id="note"></p>
+</div>
+
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <h3 id="sheetTitle"></h3>
+  <p class="hint" id="sheetHint"></p>
+
+  <label class="f" id="amtLbl" for="amount"></label>
+  <div class="amountbox" id="amountBox"><span>Rs</span>
+    <input id="amount" type="number" inputmode="decimal" min="0" step="any" placeholder="0" autocomplete="off">
+  </div>
+
+  <label class="f" id="whatLbl" for="what"></label>
+  <input class="txt" id="what" type="text" autocomplete="off" maxlength="80">
+  <div class="chips" id="chips"></div>
+
+  <label class="f" id="dateLbl" for="date"></label>
+  <input class="date" id="date" type="date">
+
+  <button class="save" id="saveBtn" type="button"></button>
+  <button class="cancel" id="cancelBtn" type="button"></button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const KEY = "kharcha-v1", LKEY = "kharcha-lang";
+let items = [];
+try { items = JSON.parse(localStorage.getItem(KEY) || "[]"); if (!Array.isArray(items)) items = []; } catch(e){ items = []; }
+let lang = localStorage.getItem(LKEY) || "ur";           // ur = Roman Urdu + Urdu script, en = English
+let view = new Date(); view.setDate(1);
+let sheetType = "out", editId = null;
+
+const T = {
+  ur: {
+    app:"Kharcha", tag:"Paise Aaye • Paise Gaye",
+    bal:"Is mahine ka balance • اس مہینے کا بیلنس",
+    inn:"Paise Aaye", out:"Paise Gaye",
+    addIn:"Paise Aaye", addInS:"پیسے آئے", addInE:"Add money in",
+    addOut:"Paise Gaye", addOutS:"پیسے گئے", addOutE:"Add money out",
+    list:"Is mahine ki list", listS:"",
+    share:"WhatsApp bhejo",
+    emptyB:"Abhi kuch nahi likha", empty:"Upar wale button dabao — Paise Aaye ya Paise Gaye — bas amount aur kis cheez ke liye likho.",
+    note:"Data isi phone mein save hota hai. Koi account nahi, bilkul free.",
+    today:"Aaj • آج", yesterday:"Kal • کل",
+    sheetIn:"Paise Aaye +", sheetOut:"Paise Gaye −",
+    hintIn:"Kitne paise aaye, aur kis cheez ke?", hintOut:"Kitne paise gaye, aur kis cheez par?",
+    amt:"Kitne paise? • کتنے پیسے؟", what:"Kis cheez ke liye? • کس چیز کے لیے؟",
+    whatPhIn:"Salary, udhaar wapis, kaam ke paise…", whatPhOut:"Karyana, petrol, kiraya, khana…",
+    date:"Tareekh • تاریخ", save:"Save karo • محفوظ کرو", cancel:"Cancel",
+    saved:"Save ho gaya ✓", deleted:"Delete ho gaya", delQ:"Ye wala delete kar dun?",
+    needAmt:"Pehle amount likho", needWhat:"Kis cheez ke liye, ye bhi likho",
+    chipsIn:["Salary","Kaam ke paise","Udhaar wapis","Ghar se","Business"],
+    chipsOut:["Karyana","Khana","Petrol","Kiraya","Bijli bill","Mobile load","Dawai","Bachon ke"],
+    months:["January","February","March","April","May","June","July","August","September","October","November","December"],
+    months2:["جنوری","فروری","مارچ","اپریل","مئی","جون","جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"],
+    shareHead:m=>"Kharcha — "+m, shareIn:"Paise Aaye", shareOut:"Paise Gaye", shareBal:"Balance"
+  },
+  en: {
+    app:"Kharcha", tag:"Money In • Money Out",
+    bal:"Balance this month",
+    inn:"Money In", out:"Money Out",
+    addIn:"Money In", addInS:"Paise Aaye", addInE:"پیسے آئے",
+    addOut:"Money Out", addOutS:"Paise Gaye", addOutE:"پیسے گئے",
+    list:"This month", listS:"",
+    share:"Share on WhatsApp",
+    emptyB:"Nothing here yet", empty:"Tap a button above — Money In or Money Out — just write the amount and what it was for.",
+    note:"Your data stays on this phone. No account, completely free.",
+    today:"Today", yesterday:"Yesterday",
+    sheetIn:"Money In +", sheetOut:"Money Out −",
+    hintIn:"How much came in, and for what?", hintOut:"How much went out, and for what?",
+    amt:"How much?", what:"What for?",
+    whatPhIn:"Salary, money back, work payment…", whatPhOut:"Grocery, petrol, rent, food…",
+    date:"Date", save:"Save", cancel:"Cancel",
+    saved:"Saved ✓", deleted:"Deleted", delQ:"Delete this one?",
+    needAmt:"Write the amount first", needWhat:"Write what it was for",
+    chipsIn:["Salary","Work payment","Money back","From home","Business"],
+    chipsOut:["Grocery","Food","Petrol","Rent","Electricity bill","Mobile load","Medicine","Kids"],
+    months:["January","February","March","April","May","June","July","August","September","October","November","December"],
+    months2:["جنوری","فروری","مارچ","اپریل","مئی","جون","جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"],
+    shareHead:m=>"Kharcha — "+m, shareIn:"Money In", shareOut:"Money Out", shareBal:"Balance"
+  }
+};
+const t = () => T[lang];
+const rs = n => "Rs " + Math.round(Math.abs(n)).toLocaleString("en-PK");
+const pad = n => String(n).padStart(2,"0");
+const dayKey = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function iconFor(name, type){
+  const s = name.toLowerCase();
+  const map = [
+    [/salary|tankhwah|تنخواہ|kaam|work|business|karobar/, "💼"],
+    [/karyana|grocery|rashan|کریانہ/, "🛒"],
+    [/kiraya|rent|ghar|کرایہ/, "🏠"],
+    [/petrol|diesel|پٹرول/, "⛽"],
+    [/mobile|load|package|موبائل/, "📱"],
+    [/khana|food|hotel|chai|چائے|کھانا/, "🍽️"],
+    [/bijli|electric|bill|بجلی/, "💡"],
+    [/dawai|medicine|doctor|دوائی/, "💊"],
+    [/bach|kids|school|fee|بچ/, "🎒"],
+    [/udhaar|loan|ادھار/, "🤝"],
+    [/kapr|cloth|کپڑ/, "👕"],
+    [/safar|travel|bus|rickshaw|taxi/, "🚌"]
+  ];
+  for (const [re, ic] of map) if (re.test(s)) return ic;
+  return type === "in" ? "💵" : "🧾";
+}
+
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(items)); } catch(e){} }
+function monthItems(){
+  const y = view.getFullYear(), m = view.getMonth();
+  return items.filter(i => { const d = new Date(i.date+"T00:00:00"); return d.getFullYear()===y && d.getMonth()===m; })
+              .sort((a,b) => b.date.localeCompare(a.date) || b.id - a.id);
+}
+
+function render(){
+  const L = t();
+  document.documentElement.lang = lang === "ur" ? "ur" : "en";
+  $("langUr").classList.toggle("on", lang==="ur");
+  $("langEn").classList.toggle("on", lang==="en");
+  $("appName").textContent = L.app;
+  $("tagline").textContent = L.tag;
+  $("monthName").textContent = L.months[view.getMonth()] + " " + view.getFullYear();
+  $("monthName2").textContent = L.months2[view.getMonth()] + " " + view.getFullYear();
+  const now = new Date();
+  $("nextM").disabled = view.getFullYear()===now.getFullYear() && view.getMonth()===now.getMonth();
+  $("balLbl").textContent = L.bal;
+  $("inLbl").textContent = L.inn;
+  $("outLbl").textContent = L.out;
+  $("addInT").textContent = L.addIn; $("addInS").textContent = L.addInS; $("addInE").textContent = L.addInE;
+  $("addOutT").textContent = L.addOut; $("addOutS").textContent = L.addOutS; $("addOutE").textContent = L.addOutE;
+  $("listTitle").innerHTML = esc(L.list) + (L.listS ? ' <span>'+esc(L.listS)+'</span>' : '');
+  $("shareBtn").textContent = L.share;
+  $("note").textContent = L.note;
+
+  const list = monthItems();
+  let tin = 0, tout = 0;
+  for (const i of list) (i.type==="in" ? tin += i.amount : tout += i.amount);
+  const bal = tin - tout;
+  $("balance").textContent = (bal < 0 ? "− " : "") + rs(bal);
+  $("balance").classList.toggle("neg", bal < 0);
+  $("totalIn").textContent = rs(tin);
+  $("totalOut").textContent = rs(tout);
+  const bar = $("bar");
+  if (tin + tout > 0){ bar.style.display = "block"; $("barFill").style.width = (tin/(tin+tout)*100) + "%"; }
+  else bar.style.display = "none";
+
+  const box = $("list");
+  if (!list.length){
+    box.innerHTML = '<div class="empty"><div class="big-ic">📒</div><b>'+esc(L.emptyB)+'</b>'+esc(L.empty)+'</div>';
+    return;
+  }
+  const todayK = dayKey(new Date());
+  const yest = new Date(); yest.setDate(yest.getDate()-1);
+  const yestK = dayKey(yest);
+  let html = "", lastDay = "";
+  for (const i of list){
+    if (i.date !== lastDay){
+      lastDay = i.date;
+      const d = new Date(i.date+"T00:00:00");
+      const label = i.date===todayK ? L.today : i.date===yestK ? L.yesterday
+        : d.getDate()+" "+L.months[d.getMonth()].slice(0,3)+" "+d.getFullYear();
+      html += '<div class="day">'+esc(label)+'</div>';
+    }
+    html += '<div class="row" data-edit="'+i.id+'" role="button" tabindex="0">'
+      + '<div class="ic '+i.type+'">'+iconFor(i.what, i.type)+'</div>'
+      + '<div class="mid"><div class="name" dir="auto">'+esc(i.what)+'</div>'
+      + '<div class="sub">'+(i.type==="in" ? esc(L.inn) : esc(L.out))+'</div></div>'
+      + '<div class="money '+i.type+'">'+(i.type==="in" ? "+ " : "− ")+rs(i.amount)+'</div>'
+      + '<button class="del" data-del="'+i.id+'" aria-label="Delete" type="button">🗑</button></div>';
+  }
+  box.innerHTML = html;
+}
+
+function openSheet(type, item){
+  sheetType = type; editId = item ? item.id : null;
+  const L = t();
+  $("sheetTitle").textContent = type==="in" ? L.sheetIn : L.sheetOut;
+  $("sheetTitle").className = type;
+  $("sheetHint").textContent = type==="in" ? L.hintIn : L.hintOut;
+  $("amtLbl").textContent = L.amt;
+  $("whatLbl").textContent = L.what;
+  $("what").placeholder = type==="in" ? L.whatPhIn : L.whatPhOut;
+  $("dateLbl").textContent = L.date;
+  $("saveBtn").textContent = L.save;
+  $("saveBtn").className = "save " + type;
+  $("cancelBtn").textContent = L.cancel;
+  $("amountBox").className = "amountbox " + type;
+  $("amount").value = item ? item.amount : "";
+  $("what").value = item ? item.what : "";
+  $("date").value = item ? item.date : dayKey(new Date());
+  $("date").max = dayKey(new Date());
+  const chips = type==="in" ? L.chipsIn : L.chipsOut;
+  $("chips").innerHTML = chips.map(c => '<button type="button" class="chip">'+esc(c)+'</button>').join("");
+  for (const ch of $("chips").children) ch.onclick = () => { $("what").value = ch.textContent; $("amount").focus(); };
+  $("veil").classList.add("open");
+  $("sheet").classList.add("open");
+  setTimeout(() => $("amount").focus(), 300);
+}
+function closeSheet(){
+  $("veil").classList.remove("open");
+  $("sheet").classList.remove("open");
+  editId = null;
+}
+let toastTimer;
+function toast(msg){
+  const el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+$("addIn").onclick = () => openSheet("in");
+$("addOut").onclick = () => openSheet("out");
+$("veil").onclick = closeSheet;
+$("cancelBtn").onclick = closeSheet;
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+$("saveBtn").onclick = () => {
+  const L = t();
+  const amount = parseFloat($("amount").value);
+  const what = $("what").value.trim();
+  const date = $("date").value || dayKey(new Date());
+  if (!amount || amount <= 0){ toast(L.needAmt); $("amount").focus(); return; }
+  if (!what){ toast(L.needWhat); $("what").focus(); return; }
+  if (editId){
+    const it = items.find(i => i.id === editId);
+    if (it){ it.type = sheetType; it.amount = amount; it.what = what; it.date = date; }
+  } else {
+    items.push({ id: Date.now(), type: sheetType, amount, what, date });
+  }
+  save();
+  const d = new Date(date+"T00:00:00");
+  view = new Date(d.getFullYear(), d.getMonth(), 1);
+  closeSheet(); render(); toast(L.saved);
+};
+
+$("list").addEventListener("click", e => {
+  const del = e.target.closest("[data-del]");
+  if (del){
+    e.stopPropagation();
+    if (confirm(t().delQ)){
+      items = items.filter(i => i.id !== Number(del.dataset.del));
+      save(); render(); toast(t().deleted);
+    }
+    return;
+  }
+  const row = e.target.closest("[data-edit]");
+  if (row){
+    const it = items.find(i => i.id === Number(row.dataset.edit));
+    if (it) openSheet(it.type, it);
+  }
+});
+
+$("prevM").onclick = () => { view.setMonth(view.getMonth()-1); render(); };
+$("nextM").onclick = () => { view.setMonth(view.getMonth()+1); render(); };
+$("langUr").onclick = () => { lang = "ur"; localStorage.setItem(LKEY, lang); render(); };
+$("langEn").onclick = () => { lang = "en"; localStorage.setItem(LKEY, lang); render(); };
+
+$("shareBtn").onclick = async () => {
+  const L = t(), list = monthItems();
+  let tin = 0, tout = 0;
+  for (const i of list) (i.type==="in" ? tin += i.amount : tout += i.amount);
+  const mName = L.months[view.getMonth()] + " " + view.getFullYear();
+  let text = "📒 " + L.shareHead(mName) + "\n"
+    + "🟢 " + L.shareIn + ": " + rs(tin) + "\n"
+    + "🔴 " + L.shareOut + ": " + rs(tout) + "\n"
+    + "💰 " + L.shareBal + ": " + (tin-tout < 0 ? "− " : "") + rs(tin-tout);
+  const lines = list.slice(0, 30).map(i => (i.type==="in" ? "🟢 + " : "🔴 − ") + rs(i.amount) + " — " + i.what);
+  if (lines.length) text += "\n\n" + lines.join("\n");
+  if (navigator.share){ try { await navigator.share({ text }); return; } catch(e){ if (e && e.name === "AbortError") return; } }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+};
+
+render();
+</script>
+</body>
+</html>
