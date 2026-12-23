@@ -2,7 +2,7 @@
 <html lang="ur" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0b8a4b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,12 +18,13 @@
   }
   .wrap{max-width:480px;margin:0 auto;padding:14px 16px 110px}
   header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px}
-  .brand{display:flex;align-items:center;gap:10px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand>div{min-width:0}
   .logo{flex:none;width:46px;height:44px;border-radius:14px;background:linear-gradient(145deg,#0b8a4b,#12b76a);
     display:flex;align-items:center;justify-content:center;color:#fff;font-size:19px;font-weight:800;
     box-shadow:0 6px 16px rgba(11,138,75,.35)}
   .brand h1{margin:0;font-size:22px;line-height:1.1}
-  .brand p{margin:2px 0 0;font-size:13px;color:#5b7264}
+  .brand p{margin:2px 0 0;font-size:12.5px;color:#5b7264;white-space:nowrap}
   .lang{display:flex;background:#fff;border:1px solid #d8e8dd;border-radius:999px;padding:3px}
   .lang button{border:0;background:transparent;padding:7px 13px;border-radius:999px;font-size:14px;font-weight:700;color:#5b7264;cursor:pointer}
   .lang button.on{background:#0b8a4b;color:#fff}
@@ -87,13 +88,47 @@
   .empty b{color:#12241a;font-size:17px;display:block;margin-bottom:4px}
   .note{text-align:center;color:#8aa393;font-size:12.5px;margin-top:22px;line-height:1.6}
 
+  .fam{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d8e8dd;border-radius:18px;
+    padding:11px 14px;margin-top:12px}
+  .fam .fic{font-size:22px;flex:none}
+  .fam .fmid{flex:1;min-width:0}
+  .fam .ft{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fam .fs{font-size:12.5px;color:#5b7264;margin-top:1px;line-height:1.7}
+  .fam button{border:0;background:#0b8a4b;color:#fff;font-weight:800;font-size:14px;padding:10px 15px;
+    border-radius:999px;cursor:pointer;font-family:inherit;flex:none}
+  .dotlive{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c3d4c9;margin-right:5px;vertical-align:1px}
+  .dotlive.on{background:#12b76a}
+  .codebox{width:100%;border:2px solid #d8e8dd;border-radius:18px;padding:15px 16px;font-size:20px;font-weight:800;
+    font-family:inherit;outline:0;color:#12241a;background:#fff;text-transform:lowercase}
+  .codebox:focus{border-color:#0b8a4b}
+  .fammsg{min-height:24px;font-size:14.5px;font-weight:700;margin:9px 2px 2px;line-height:1.8}
+  .fammsg.err{color:#d92d20}.fammsg.ok{color:#0b8a4b}
+  .joinbtn{width:100%;border:0;border-radius:18px;padding:16px;font-size:17px;font-weight:800;color:#fff;
+    background:#0b8a4b;cursor:pointer;margin-top:10px;font-family:inherit}
+  .makebtn{width:100%;border:2px solid #0b8a4b;border-radius:18px;padding:14px;font-size:16px;font-weight:800;
+    color:#0b8a4b;background:#f4fbf6;cursor:pointer;margin-top:10px;font-family:inherit}
+  .joinbtn:disabled,.makebtn:disabled{opacity:.45}
+  .leavebtn{width:100%;border:0;background:transparent;padding:12px;font-size:14.5px;font-weight:700;
+    color:#d92d20;cursor:pointer;font-family:inherit}
+
   /* bottom sheet */
   .veil{position:fixed;inset:0;background:rgba(10,30,18,.45);display:none;z-index:20}
   .veil.open{display:block}
   .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:#fff;border-radius:26px 26px 0 0;
-    padding:14px 20px calc(20px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;
-    transform:translateY(105%);transition:transform .28s ease;max-height:92dvh;overflow:auto}
+    padding:14px 20px calc(14px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;
+    transform:translateY(105%);transition:transform .28s ease;max-height:92dvh;overflow-y:auto;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-padding-top:14px;scroll-padding-bottom:96px}
   .sheet.open{transform:none}
+  /* keyboard khula ho to sheet chhoti + compact: amount wala khana hamesha nazar aaye, upar na jaye */
+  .sheet.kb{padding-top:10px}
+  .sheet.kb .grab{display:none}
+  .sheet.kb .hint{display:none}
+  .sheet.kb h3{font-size:19px}
+  .sheet.kb label.f{margin:7px 0 5px;line-height:1.7}
+  .sheet.kb .amountbox input{font-size:30px;padding:4px 0}
+  .sheet.kb input.txt,.sheet.kb input.date{padding:12px 16px}
+  .sheet.kb .chips{margin-top:8px}
+  .actions{position:sticky;bottom:0;background:#fff;padding:6px 0 2px;margin-top:14px}
   .grab{width:44px;height:5px;border-radius:99px;background:#d8e8dd;margin:0 auto 14px}
   .sheet h3{margin:0 0 2px;font-size:22px}
   .sheet h3.in{color:#0b8a4b}.sheet h3.out{color:#d92d20}
@@ -109,7 +144,7 @@
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .chip{border:1px solid #d8e8dd;background:#f4fbf6;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;color:#12241a}
   .chip:active{background:#dcf5e6}
-  .save{width:100%;border:0;border-radius:18px;padding:17px;font-size:18px;font-weight:800;color:#fff;cursor:pointer;margin-top:20px;font-family:inherit}
+  .save{width:100%;border:0;border-radius:18px;padding:16px;font-size:18px;font-weight:800;color:#fff;cursor:pointer;font-family:inherit}
   .save.in{background:#0b8a4b}.save.out{background:#d92d20}
   .save:disabled{opacity:.4}
   .cancel{width:100%;border:0;background:transparent;padding:13px;font-size:15px;font-weight:700;color:#5b7264;cursor:pointer;font-family:inherit}
@@ -170,6 +205,15 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     </button>
   </div>
 
+  <div class="fam">
+    <div class="fic">👨‍👩‍👧</div>
+    <div class="fmid">
+      <div class="ft" id="famTitle"></div>
+      <div class="fs" id="famSub"></div>
+    </div>
+    <button id="famBtn" type="button"></button>
+  </div>
+
   <div class="sec">
     <h2 id="listTitle"></h2>
     <button class="share" id="shareBtn" type="button"></button>
@@ -197,17 +241,36 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   <label class="f" id="dateLbl" for="date"></label>
   <input class="date" id="date" type="date">
 
-  <button class="save" id="saveBtn" type="button"></button>
-  <button class="cancel" id="cancelBtn" type="button"></button>
+  <div class="actions">
+    <button class="save" id="saveBtn" type="button"></button>
+    <button class="cancel" id="cancelBtn" type="button"></button>
+  </div>
+</div>
+
+<div class="sheet" id="famSheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <h3 id="famSheetTitle" class="in"></h3>
+  <p class="hint" id="famSheetHint"></p>
+  <label class="f" id="famCodeLbl" for="famCode"></label>
+  <input class="codebox" id="famCode" type="text" autocomplete="off" autocapitalize="none"
+         spellcheck="false" maxlength="20" placeholder="masalan: moosa">
+  <div class="fammsg" id="famMsg" aria-live="polite"></div>
+  <button class="joinbtn" id="famJoin" type="button"></button>
+  <button class="makebtn" id="famMake" type="button"></button>
+  <button class="leavebtn" id="famLeave" type="button" style="display:none"></button>
+  <button class="cancel" id="famCancel" type="button"></button>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const KEY = "kharcha-v1", LKEY = "kharcha-lang";
-let items = [];
+const KEY = "kharcha-v1", LKEY = "kharcha-lang", FKEY = "kharcha-family", DKEY = "kharcha-deleted";
+let items = [], deleted = [];
 try { items = JSON.parse(localStorage.getItem(KEY) || "[]"); if (!Array.isArray(items)) items = []; } catch(e){ items = []; }
+try { deleted = JSON.parse(localStorage.getItem(DKEY) || "[]"); if (!Array.isArray(deleted)) deleted = []; } catch(e){ deleted = []; }
+let family = (localStorage.getItem(FKEY) || "").trim().toLowerCase();
+let famLive = false;
 let lang = localStorage.getItem(LKEY) || "ur";           // ur = Roman Urdu + Urdu script, en = English
 let view = new Date(); view.setDate(1);
 let sheetType = "out", editId = null;
@@ -220,9 +283,19 @@ const T = {
     addIn:"Paise Aaye", addInS:"پیسے آئے", addInE:"Add money in",
     addOut:"Paise Gaye", addOutS:"پیسے گئے", addOutE:"Add money out",
     list:"Is mahine ki list", listS:"",
-    share:"WhatsApp bhejo",
+    share:"📄 Month report PDF",
     emptyB:"Abhi kuch nahi likha", empty:"Upar wale button dabao — Paise Aaye ya Paise Gaye — bas amount aur kis cheez ke liye likho.",
-    note:"Data isi phone mein save hota hai. Koi account nahi, bilkul free.",
+    note:"Data isi phone mein save hota hai. Family code lagao to sab family ko ek hi hisaab dikhega. Bilkul free.",
+    famNone:"Family code nahi laga", famNoneSub:"Sab family ek hi hisaab dekhe — chhota sa code lagao",
+    famBtn:"Code lagao", famBtnChange:"Code badlo", famTitle:"Family code",
+    famHint:"Ek hi code sab family ke mobile mein likho — hisaab sab ko ek jaisa dikhega. Har family ka code alag hota hai.",
+    famCodeLbl:"Family code • فیملی کوڈ", famJoin:"Is code se join karo", famMake:"Naya code banao",
+    famLeave:"Family se niklo (hisaab phone mein rahega)", famChecking:"Check kar raha hoon…",
+    famExists:"❌ Ye code pehle se hai, doosra likho.", famNotFound:"❌ Ye code nahi mila. Naya hai to neeche \"Naya code banao\" dabao.",
+    famBad:"Code 3 se 20 harf ka ho — sirf english harf, number ya - chalega.",
+    famNet:"Internet nahi mil raha, dobara try karo.", famJoined:"Family join ho gayi ✓", famMade:"Naya family code ban gaya ✓",
+    famLeft:"Family se nikal gaye", famLive:"Live — sab family ko ek hi hisaab", famSyncing:"Jud raha hai…",
+    famSame:"Yehi code pehle se laga hai.", pdfMaking:"PDF ban raha hai…", pdfDone:"PDF tayyar ✓",
     today:"Aaj • آج", yesterday:"Kal • کل",
     sheetIn:"Paise Aaye +", sheetOut:"Paise Gaye −",
     hintIn:"Kitne paise aaye, aur kis cheez ke?", hintOut:"Kitne paise gaye, aur kis cheez par?",
@@ -244,9 +317,19 @@ const T = {
     addIn:"Money In", addInS:"Paise Aaye", addInE:"پیسے آئے",
     addOut:"Money Out", addOutS:"Paise Gaye", addOutE:"پیسے گئے",
     list:"This month", listS:"",
-    share:"Share on WhatsApp",
+    share:"📄 Month report PDF",
     emptyB:"Nothing here yet", empty:"Tap a button above — Money In or Money Out — just write the amount and what it was for.",
-    note:"Your data stays on this phone. No account, completely free.",
+    note:"Data stays on this phone. Add a family code and the whole family sees one shared hisaab. Completely free.",
+    famNone:"No family code yet", famNoneSub:"Whole family sees one hisaab — add a small code",
+    famBtn:"Add code", famBtnChange:"Change code", famTitle:"Family code",
+    famHint:"Write the same code on every family phone — everyone sees the same hisaab. Every family code is unique.",
+    famCodeLbl:"Family code", famJoin:"Join with this code", famMake:"Make a new code",
+    famLeave:"Leave family (hisaab stays on this phone)", famChecking:"Checking…",
+    famExists:"❌ This code already exists, write another one.", famNotFound:"❌ Code not found. If it is new, tap \"Make a new code\" below.",
+    famBad:"Code must be 3-20 characters — english letters, numbers or - only.",
+    famNet:"No internet, please try again.", famJoined:"Family joined ✓", famMade:"New family code created ✓",
+    famLeft:"Left the family", famLive:"Live — one hisaab for the whole family", famSyncing:"Connecting…",
+    famSame:"This code is already in use on this phone.", pdfMaking:"Making PDF…", pdfDone:"PDF ready ✓",
     today:"Today", yesterday:"Yesterday",
     sheetIn:"Money In +", sheetOut:"Money Out −",
     hintIn:"How much came in, and for what?", hintOut:"How much went out, and for what?",
@@ -288,7 +371,13 @@ function iconFor(name, type){
   return type === "in" ? "💵" : "🧾";
 }
 
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(items)); } catch(e){} }
+function saveLocal(){
+  try {
+    localStorage.setItem(KEY, JSON.stringify(items));
+    localStorage.setItem(DKEY, JSON.stringify(deleted.slice(-500)));
+  } catch(e){}
+}
+function save(){ saveLocal(); publishFamily(); }
 function monthItems(){
   const y = view.getFullYear(), m = view.getMonth();
   return items.filter(i => { const d = new Date(i.date+"T00:00:00"); return d.getFullYear()===y && d.getMonth()===m; })
@@ -314,6 +403,15 @@ function render(){
   $("listTitle").innerHTML = esc(L.list) + (L.listS ? ' <span>'+esc(L.listS)+'</span>' : '');
   $("shareBtn").textContent = L.share;
   $("note").textContent = L.note;
+  if (family){
+    $("famTitle").innerHTML = '<span class="dotlive'+(famLive?" on":"")+'"></span>Family: '+esc(family);
+    $("famSub").textContent = famLive ? L.famLive : L.famSyncing;
+    $("famBtn").textContent = L.famBtnChange;
+  } else {
+    $("famTitle").textContent = L.famNone;
+    $("famSub").textContent = L.famNoneSub;
+    $("famBtn").textContent = L.famBtn;
+  }
 
   const list = monthItems();
   let tin = 0, tout = 0;
@@ -377,12 +475,50 @@ function openSheet(type, item){
   for (const ch of $("chips").children) ch.onclick = () => { $("what").value = ch.textContent; $("amount").focus(); };
   $("veil").classList.add("open");
   $("sheet").classList.add("open");
-  setTimeout(() => $("amount").focus(), 300);
+  $("sheet").scrollTop = 0;
+  fitSheets();
+  setTimeout(() => { $("amount").focus({preventScroll:true}); keepVisible($("amount")); }, 300);
 }
 function closeSheet(){
   $("veil").classList.remove("open");
   $("sheet").classList.remove("open");
+  $("famSheet").classList.remove("open");
   editId = null;
+  if (document.activeElement) document.activeElement.blur();
+}
+
+/* Keyboard fix (Paise Aaye + Paise Gaye dono): sheet keyboard ke upar rehti hai,
+   amount wala khana screen se upar nahi jata, neeche wala hissa scroll ho jata hai. */
+function fitSheets(){
+  const vv = window.visualViewport;
+  const vh = vv ? vv.height : window.innerHeight;
+  const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+  for (const sh of [$("sheet"), $("famSheet")]){
+    if (!sh.classList.contains("open")) continue;
+    sh.style.bottom = kb + "px";
+    sh.style.maxHeight = Math.max(240, vh - 8) + "px";
+    sh.classList.toggle("kb", kb > 80);
+  }
+}
+function keepVisible(el){
+  const sh = el.closest(".sheet");
+  if (!sh) return;
+  fitSheets();
+  requestAnimationFrame(() => {
+    if (el.id === "amount" || el.id === "famCode"){ sh.scrollTop = 0; return; }
+    el.scrollIntoView({block:"center", behavior:"smooth"});
+  });
+}
+if (window.visualViewport){
+  visualViewport.addEventListener("resize", () => { fitSheets();
+    const a = document.activeElement;
+    if (a && a.closest && a.closest(".sheet")) setTimeout(() => keepVisible(a), 60);
+  });
+  visualViewport.addEventListener("scroll", fitSheets);
+}
+window.addEventListener("resize", fitSheets);
+for (const id of ["amount","what","date","famCode"]){
+  $(id).addEventListener("focus", () => setTimeout(() => keepVisible($(id)), 350));
 }
 let toastTimer;
 function toast(msg){
@@ -405,9 +541,9 @@ $("saveBtn").onclick = () => {
   if (!what){ toast(L.needWhat); $("what").focus(); return; }
   if (editId){
     const it = items.find(i => i.id === editId);
-    if (it){ it.type = sheetType; it.amount = amount; it.what = what; it.date = date; }
+    if (it){ it.type = sheetType; it.amount = amount; it.what = what; it.date = date; it.updatedAt = Date.now(); }
   } else {
-    items.push({ id: Date.now(), type: sheetType, amount, what, date });
+    items.push({ id: Date.now(), type: sheetType, amount, what, date, updatedAt: Date.now() });
   }
   save();
   const d = new Date(date+"T00:00:00");
@@ -420,7 +556,9 @@ $("list").addEventListener("click", e => {
   if (del){
     e.stopPropagation();
     if (confirm(t().delQ)){
-      items = items.filter(i => i.id !== Number(del.dataset.del));
+      const did = Number(del.dataset.del);
+      items = items.filter(i => i.id !== did);
+      deleted.push({id: did, at: Date.now()});
       save(); render(); toast(t().deleted);
     }
     return;
@@ -437,20 +575,336 @@ $("nextM").onclick = () => { view.setMonth(view.getMonth()+1); render(); };
 $("langUr").onclick = () => { lang = "ur"; localStorage.setItem(LKEY, lang); render(); };
 $("langEn").onclick = () => { lang = "en"; localStorage.setItem(LKEY, lang); render(); };
 
-$("shareBtn").onclick = async () => {
-  const L = t(), list = monthItems();
+/* Month report PDF — WhatsApp text nahi, asal PDF file share/download hoti hai.
+   Report canvas par banti hai taake Urdu naam bhi sahi aayen, phir PDF mein lagti hai. */
+function reportPages(){
+  const L = t(), list = monthItems().slice().reverse();
   let tin = 0, tout = 0;
   for (const i of list) (i.type==="in" ? tin += i.amount : tout += i.amount);
   const mName = L.months[view.getMonth()] + " " + view.getFullYear();
-  let text = "📒 " + L.shareHead(mName) + "\n"
-    + "🟢 " + L.shareIn + ": " + rs(tin) + "\n"
-    + "🔴 " + L.shareOut + ": " + rs(tout) + "\n"
-    + "💰 " + L.shareBal + ": " + (tin-tout < 0 ? "− " : "") + rs(tin-tout);
-  const lines = list.slice(0, 30).map(i => (i.type==="in" ? "🟢 + " : "🔴 − ") + rs(i.amount) + " — " + i.what);
-  if (lines.length) text += "\n\n" + lines.join("\n");
-  if (navigator.share){ try { await navigator.share({ text }); return; } catch(e){ if (e && e.name === "AbortError") return; } }
-  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+  const W = 1240, H = 1754, per = 26, pages = [];
+  const chunks = [];
+  for (let i = 0; i < Math.max(1, list.length); i += per) chunks.push(list.slice(i, i + per));
+  chunks.forEach((rows, pi) => {
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#0b8a4b"; x.fillRect(0, 0, W, 210);
+    x.fillStyle = "#ffffff"; x.font = "800 64px system-ui, sans-serif";
+    x.fillText("Kharcha — Month Report", 70, 95);
+    x.font = "600 42px system-ui, sans-serif";
+    x.fillText(mName + (family ? "   •   Family: " + family : ""), 70, 160);
+    let y = 300;
+    if (pi === 0){
+      const box = (bx, label, val, col) => {
+        x.fillStyle = "#f0f7f2"; x.beginPath(); x.roundRect(bx, y, 350, 170, 24); x.fill();
+        x.fillStyle = "#5b7264"; x.font = "700 34px system-ui, sans-serif"; x.fillText(label, bx + 28, y + 58);
+        x.fillStyle = col; x.font = "800 48px system-ui, sans-serif"; x.fillText(val, bx + 28, y + 128);
+      };
+      box(70, L.shareIn, rs(tin), "#0b8a4b");
+      box(445, L.shareOut, rs(tout), "#d92d20");
+      box(820, L.shareBal, (tin - tout < 0 ? "− " : "") + rs(tin - tout), "#12241a");
+      y += 235;
+    }
+    x.font = "700 32px system-ui, sans-serif"; x.fillStyle = "#5b7264";
+    x.fillText("Tareekh", 70, y); x.fillText("Kis cheez ke liye", 300, y);
+    x.textAlign = "right"; x.fillText("Amount", W - 70, y); x.textAlign = "left";
+    y += 26; x.strokeStyle = "#d8e8dd"; x.lineWidth = 3;
+    x.beginPath(); x.moveTo(70, y); x.lineTo(W - 70, y); x.stroke(); y += 58;
+    if (!rows.length){
+      x.fillStyle = "#5b7264"; x.font = "600 40px system-ui, sans-serif";
+      x.fillText(L.emptyB, 70, y + 30);
+    }
+    for (const i of rows){
+      const d = new Date(i.date + "T00:00:00");
+      x.fillStyle = "#33503f"; x.font = "600 36px system-ui, sans-serif";
+      x.fillText(d.getDate() + " " + L.months[d.getMonth()].slice(0,3), 70, y);
+      x.fillStyle = "#12241a"; x.font = "700 40px system-ui, sans-serif";
+      let name = i.what;
+      while (x.measureText(name).width > 560 && name.length > 3) name = name.slice(0, -2);
+      if (name !== i.what) name += "…";
+      x.fillText(name, 300, y);
+      x.textAlign = "right";
+      x.fillStyle = i.type === "in" ? "#0b8a4b" : "#d92d20";
+      x.font = "800 40px system-ui, sans-serif";
+      x.fillText((i.type === "in" ? "+ " : "− ") + rs(i.amount), W - 70, y);
+      x.textAlign = "left";
+      y += 52;
+      x.strokeStyle = "#eef3f0"; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(70, y - 34); x.lineTo(W - 70, y - 34); x.stroke();
+    }
+    x.fillStyle = "#8aa393"; x.font = "600 30px system-ui, sans-serif";
+    x.fillText("Kharcha • Paise Aaye, Paise Gaye", 70, H - 60);
+    x.textAlign = "right"; x.fillText((pi + 1) + " / " + chunks.length, W - 70, H - 60); x.textAlign = "left";
+    pages.push(c);
+  });
+  return { pages, mName };
+}
+async function makePdfBlob(){
+  const { pages, mName } = reportPages();
+  const jpegs = [];
+  for (const c of pages){
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.92));
+    jpegs.push(new Uint8Array(await blob.arrayBuffer()));
+  }
+  const enc = new TextEncoder();
+  const parts = []; let len = 0; const offsets = [];
+  const push = b => { const u = typeof b === "string" ? enc.encode(b) : b; parts.push(u); len += u.length; };
+  const obj = (n, body) => { offsets[n] = len; push(n + " 0 obj\n"); if (typeof body === "function") body(); else push(body); push("\nendobj\n"); };
+  push("%PDF-1.4\n");
+  const nPages = jpegs.length;
+  const kids = jpegs.map((_, i) => (3 + i * 3) + " 0 R").join(" ");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [" + kids + "] /Count " + nPages + " >>");
+  jpegs.forEach((jpg, i) => {
+    const pageObj = 3 + i * 3, imgObj = pageObj + 1, contObj = pageObj + 2;
+    obj(pageObj, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im" + i + " " + imgObj + " 0 R >> >> /Contents " + contObj + " 0 R >>");
+    obj(imgObj, () => {
+      push("<< /Type /XObject /Subtype /Image /Width 1240 /Height 1754 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpg.length + " >>\nstream\n");
+      push(jpg); push("\nendstream");
+    });
+    const content = "q 595 0 0 842 0 0 cm /Im" + i + " Do Q";
+    obj(contObj, "<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream");
+  });
+  const xrefAt = len, total = 3 + nPages * 3;
+  push("xref\n0 " + total + "\n0000000000 65535 f \n");
+  for (let n = 1; n < total; n++) push(String(offsets[n]).padStart(10, "0") + " 00000 n \n");
+  push("trailer\n<< /Size " + total + " /Root 1 0 R >>\nstartxref\n" + xrefAt + "\n%%EOF");
+  const out = new Uint8Array(len); let o = 0;
+  for (const part of parts){ out.set(part, o); o += part.length; }
+  return { blob: new Blob([out], {type: "application/pdf"}), mName };
+}
+$("shareBtn").onclick = async () => {
+  const L = t();
+  toast(L.pdfMaking);
+  try {
+    const { blob, mName } = await makePdfBlob();
+    const fileName = "Kharcha-" + mName.replace(/\s+/g, "-") + ".pdf";
+    const file = new File([blob], fileName, {type: "application/pdf"});
+    if (navigator.canShare && navigator.canShare({files: [file]})){
+      try { await navigator.share({files: [file], title: "Kharcha — " + mName}); toast(L.pdfDone); return; }
+      catch(e){ if (e && e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = fileName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(L.pdfDone);
+  } catch(e){ toast(L.famNet); }
 };
+
+/* Family code — ek hi hisaab sab family ke mobile par, bilkul free.
+   Cricket wala tareeqa: public MQTT brokers par retained message (koi server cost nahi).
+   Har family ka code unique: naya code banane se pehle check hota hai, pehle se ho to
+   neeche likha aata hai "Ye code pehle se hai". Pehla code: moosa (reserve kar diya gaya).
+   Sachai: code hi chabi hai — jise code pata ho woh hisaab dekh/badhal sakta hai,
+   is liye code sirf family ko do. */
+const BROKERS = ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.connectmq.com:8084/mqtt",
+                 "wss://test.mosquitto.org:8081/", "wss://broker.emqx.io:8084/mqtt"];
+const regTopic = c => "kharcha/v1/registry/" + c;
+const dataTopic = c => "kharcha/v1/family/" + c + "/data";
+const enc8 = new TextEncoder(), dec8 = new TextDecoder();
+function mStr(s){ const b = enc8.encode(s); return [b.length >> 8, b.length & 255, ...b]; }
+function mRl(n){ const o = []; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; o.push(d); } while (n > 0); return o; }
+function mPkt(type, body){ return new Uint8Array([type, ...mRl(body.length), ...body]); }
+function mqttSession(url, topics, onMsg, onState){
+  const s = { ws:null, connected:false, subacked:false, closed:false, ping:null };
+  let buf = new Uint8Array(0);
+  try { s.ws = new WebSocket(url, "mqtt"); } catch(e){ return s; }
+  s.ws.binaryType = "arraybuffer";
+  s.publish = (topic, payload) => {
+    if (s.ws && s.ws.readyState === 1){
+      try { s.ws.send(mPkt(0x31, [...mStr(topic), ...enc8.encode(payload)])); return true; } catch(e){}
+    }
+    return false;
+  };
+  s.close = () => { s.closed = true; clearInterval(s.ping); try { s.ws.close(); } catch(e){} };
+  s.ws.onopen = () => {
+    const id = "kharcha-" + Math.random().toString(36).slice(2, 11);
+    s.ws.send(mPkt(0x10, [...mStr("MQTT"), 4, 0x02, 0, 60, ...mStr(id)]));
+  };
+  s.ws.onmessage = ev => {
+    const data = new Uint8Array(ev.data);
+    const nb = new Uint8Array(buf.length + data.length);
+    nb.set(buf); nb.set(data, buf.length); buf = nb;
+    let i = 0;
+    while (i < buf.length){
+      const type = buf[i]; let mult = 1, len = 0, j = i + 1, ok = true;
+      while (j < buf.length){ const d = buf[j++]; len += (d & 127) * mult; mult *= 128; if (!(d & 128)) break; if (j - i > 5){ ok = false; break; } }
+      if (!ok || j + len > buf.length) break;
+      const body = buf.slice(j, j + len); i = j + len;
+      const kind = type >> 4;
+      if (kind === 2){
+        s.connected = true;
+        const b = [0, 1]; for (const tp of topics) b.push(...mStr(tp), 0);
+        s.ws.send(mPkt(0x82, b));
+        clearInterval(s.ping);
+        s.ping = setInterval(() => { try { s.ws.send(new Uint8Array([0xC0, 0])); } catch(e){} }, 30000);
+        if (onState) onState();
+      } else if (kind === 9){
+        s.subacked = true; if (onState) onState();
+      } else if (kind === 3){
+        const tl = (body[0] << 8) | body[1];
+        const topic = dec8.decode(body.slice(2, 2 + tl));
+        let off = 2 + tl; if (((type >> 1) & 3) > 0) off += 2;
+        try { onMsg(topic, dec8.decode(body.slice(off))); } catch(e){}
+      }
+    }
+    buf = buf.slice(i);
+  };
+  s.ws.onclose = () => { s.connected = false; s.subacked = false; clearInterval(s.ping); if (onState) onState(); };
+  s.ws.onerror = () => {};
+  return s;
+}
+function checkCode(code){
+  /* Registry + data dono dekhte hain. Jawab: {found, data, online} */
+  return new Promise(resolve => {
+    let found = false, data = null, settled = false;
+    const sessions = BROKERS.map(u => mqttSession(u, [regTopic(code), dataTopic(code)], (topic, payload) => {
+      found = true;
+      if (topic === dataTopic(code)){ try { data = JSON.parse(payload); } catch(e){} }
+    }, null));
+    const finish = () => {
+      if (settled) return; settled = true;
+      const online = sessions.some(s => s.subacked || s.connected);
+      sessions.forEach(s => s.close());
+      resolve({found, data, online});
+    };
+    setTimeout(finish, 4500);
+    const iv = setInterval(() => { if (data){ clearInterval(iv); setTimeout(finish, 500); } if (settled) clearInterval(iv); }, 200);
+  });
+}
+function cleanItems(arr){
+  if (!Array.isArray(arr)) return [];
+  return arr.filter(i => i && typeof i.id === "number" && (i.type === "in" || i.type === "out")
+      && typeof i.amount === "number" && i.amount > 0 && typeof i.what === "string"
+      && typeof i.date === "string")
+    .map(i => ({id:i.id, type:i.type, amount:i.amount, what:String(i.what).slice(0,80),
+                date:i.date, updatedAt: typeof i.updatedAt === "number" ? i.updatedAt : i.id}));
+}
+function mergeData(remote){
+  const byId = new Map();
+  for (const i of cleanItems(items)) byId.set(i.id, i);
+  for (const i of cleanItems(remote && remote.items)){
+    const old = byId.get(i.id);
+    if (!old || (i.updatedAt || 0) >= (old.updatedAt || 0)) byId.set(i.id, i);
+  }
+  const delMap = new Map();
+  for (const d of deleted) if (d && typeof d.id === "number") delMap.set(d.id, Math.max(delMap.get(d.id) || 0, d.at || 0));
+  for (const d of (remote && Array.isArray(remote.deleted) ? remote.deleted : []))
+    if (d && typeof d.id === "number") delMap.set(d.id, Math.max(delMap.get(d.id) || 0, d.at || 0));
+  deleted = [...delMap.entries()].map(([id, at]) => ({id, at})).slice(-500);
+  items = [...byId.values()].filter(i => !(delMap.get(i.id) >= (i.updatedAt || i.id)));
+  saveLocal();
+}
+let famSessions = [], lastPublished = "", publishTimer = null;
+function familyPayload(){
+  return JSON.stringify({v:1, code:family, updatedAt:Date.now(), items:cleanItems(items), deleted});
+}
+function publishFamily(){
+  if (!family) return;
+  clearTimeout(publishTimer);
+  publishTimer = setTimeout(() => {
+    const payload = familyPayload();
+    if (payload.length > 220000){ toast(t().famNet); return; }
+    lastPublished = payload;
+    for (const s of famSessions) s.publish(dataTopic(family), payload);
+  }, 250);
+}
+function startFamilySync(){
+  for (const s of famSessions) s.close();
+  famSessions = []; famLive = false;
+  if (!family){ render(); return; }
+  const code = family;
+  famSessions = BROKERS.map(u => {
+    const sess = mqttSession(u, [dataTopic(code)], (topic, payload) => {
+      if (family !== code || payload === lastPublished) return;
+      let remote; try { remote = JSON.parse(payload); } catch(e){ return; }
+      if (!remote || remote.code !== code) return;
+      const before = JSON.stringify(cleanItems(items)) + JSON.stringify(deleted);
+      mergeData(remote);
+      const after = JSON.stringify(cleanItems(items)) + JSON.stringify(deleted);
+      render();
+      if (before !== after && after !== JSON.stringify(cleanItems(remote.items)) + JSON.stringify(remote.deleted || []))
+        publishFamily();
+    }, () => {
+      const live = famSessions.some(s => s.subacked);
+      if (live !== famLive){ famLive = live; render(); }
+      if (sess.subacked) publishFamily();
+    });
+    return sess;
+  });
+  render();
+  clearInterval(window.__kharchaPub);
+  window.__kharchaPub = setInterval(publishFamily, 60000);
+}
+function setFamily(code){
+  family = code;
+  try { code ? localStorage.setItem(FKEY, code) : localStorage.removeItem(FKEY); } catch(e){}
+  startFamilySync();
+}
+function normCode(v){ return v.trim().toLowerCase().replace(/\s+/g, "-"); }
+function famMsg(text, cls){
+  const el = $("famMsg"); el.textContent = text; el.className = "fammsg " + (cls || "");
+}
+function openFamSheet(){
+  const L = t();
+  $("famSheetTitle").textContent = L.famTitle;
+  $("famSheetHint").textContent = L.famHint;
+  $("famCodeLbl").textContent = L.famCodeLbl;
+  $("famJoin").textContent = L.famJoin;
+  $("famMake").textContent = L.famMake;
+  $("famLeave").textContent = L.famLeave;
+  $("famLeave").style.display = family ? "block" : "none";
+  $("famCancel").textContent = L.cancel;
+  $("famCode").value = family || "";
+  famMsg("");
+  $("veil").classList.add("open");
+  $("famSheet").classList.add("open");
+  $("famSheet").scrollTop = 0;
+  fitSheets();
+  setTimeout(() => { $("famCode").focus({preventScroll:true}); keepVisible($("famCode")); }, 300);
+}
+async function famAction(make){
+  const L = t(), code = normCode($("famCode").value);
+  $("famCode").value = code;
+  if (!/^[a-z0-9][a-z0-9-]{2,19}$/.test(code)){ famMsg(L.famBad, "err"); $("famCode").focus(); return; }
+  if (code === family){ famMsg(L.famSame, "ok"); return; }
+  $("famJoin").disabled = true; $("famMake").disabled = true;
+  famMsg(L.famChecking, "");
+  const res = await checkCode(code);
+  $("famJoin").disabled = false; $("famMake").disabled = false;
+  if (!res.online){ famMsg(L.famNet, "err"); return; }
+  if (make && res.found){ famMsg(L.famExists, "err"); return; }
+  if (!make && !res.found){ famMsg(L.famNotFound, "err"); return; }
+  const switching = !!family;
+  if (make){
+    /* naya code claim karo: registry + data retained publish */
+    const sessions = BROKERS.map(u => mqttSession(u, [regTopic(code)], () => {}, () => {
+      for (const s of sessions) s.publish(regTopic(code), JSON.stringify({code, createdAt:Date.now(), app:"kharcha"}));
+    }));
+    await new Promise(r => setTimeout(r, 1600));
+    sessions.forEach(s => s.close());
+    if (!switching){ /* phone ka maujooda hisaab nayi family mein jayega */ }
+    else { items = []; deleted = []; saveLocal(); }
+    setFamily(code); publishFamily();
+    famMsg(L.famMade, "ok"); toast(L.famMade);
+  } else {
+    if (!switching && res.data) mergeData(res.data);       /* pehli dafa: phone + family dono mil jayen */
+    else if (res.data){ items = []; deleted = []; mergeData(res.data); }  /* doosri family: sirf usi ka hisaab */
+    setFamily(code); publishFamily();
+    famMsg(L.famJoined, "ok"); toast(L.famJoined);
+  }
+  render();
+  setTimeout(closeSheet, 700);
+}
+$("famBtn").onclick = openFamSheet;
+$("famCancel").onclick = closeSheet;
+$("famJoin").onclick = () => famAction(false);
+$("famMake").onclick = () => famAction(true);
+$("famLeave").onclick = () => { setFamily(""); closeSheet(); render(); toast(t().famLeft); };
+$("famCode").addEventListener("input", () => famMsg(""));
+if (family) startFamilySync();
 
 render();
 </script>
