@@ -76,7 +76,7 @@
 
   /* Dene Hain home par: kul amount + list saaf nazar aaye */
   .duecount{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;
-    border-radius:999px;background:#d92d20;color:#fff;font-size:13px;font-weight:800;vertical-align:3px;margin-left:6px}
+    border-radius:999px;background:#d92d20;color:#fff;font-size:13px;font-weight:800;vertical-align:3px;margin-left:10px;position:relative;z-index:1}
   .duecount.hide{display:none}
   .duetotal{display:flex;align-items:center;gap:10px;background:#fff7ed;border:1px solid #f3d9b8;border-radius:18px;
     padding:12px 15px;margin-bottom:10px}
@@ -85,6 +85,29 @@
   .addduesmall{border:0;background:#b54708;color:#fff;font-weight:800;font-size:14px;padding:10px 14px;
     border-radius:999px;cursor:pointer;font-family:inherit;flex:none}
   .addduesmall:active{background:#93390a}
+  /* Aaj kis ko kitna den — mashwara button + sheet */
+  .advicebtn{width:100%;border:0;border-radius:18px;padding:15px;font-size:16.5px;font-weight:800;color:#fff;
+    background:linear-gradient(150deg,#7c3aed,#5b21b6);cursor:pointer;font-family:inherit;margin-bottom:10px;
+    box-shadow:0 8px 18px rgba(91,33,182,.28)}
+  .advicebtn:active{transform:scale(.99)}
+  .sheet h3.advice{color:#5b21b6;font-size:20px;line-height:1.95}
+  .advsum{background:#f3efff;border:1px solid #ddd0fb;border-radius:18px;padding:14px 16px;margin-bottom:12px;
+    font-size:14.5px;line-height:1.9;color:#3b2a63}
+  .advsum b{font-size:16px}
+  .advrow{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #e7ddfb;border-radius:18px;
+    padding:12px 14px;margin-bottom:9px}
+  .advrow.zero{opacity:.55}
+  .advrow .mid{flex:1;min-width:0}
+  .advrow .name{font-weight:700;font-size:15.5px;white-space:normal;overflow:visible;line-height:1.35}
+  .advrow .sub{font-size:12px;color:#5b7264;line-height:1.8}
+  .advrow .give{text-align:right;flex:none}
+  .advrow .give b{color:#5b21b6;font-size:16px;white-space:nowrap}
+  .advrow .give span{display:block;font-size:11.5px;color:#5b7264;line-height:1.7}
+  .advpay{border:0;background:#5b21b6;color:#fff;font-weight:800;font-size:14px;padding:10px 14px;
+    border-radius:999px;cursor:pointer;font-family:inherit;flex:none}
+  .advpay:active{background:#4c1d95}
+  select.txt.due:focus{border-color:#b54708}
+  .cathint{font-size:12.5px;color:#93390a;font-weight:700;margin:7px 2px 0;line-height:1.8}
   .avatar{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
     color:#fff;font-size:19px;font-weight:800}
   .avatar.done{background:#12b76a}
@@ -118,7 +141,8 @@
   .ic.done{background:#dcf5e6}
   .money.due{color:#b54708;font-size:15.5px}
   .row.due{gap:10px}.row.due .mid{overflow:hidden}
-  .row.due .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+  .row.due .name{white-space:normal;overflow:visible;line-height:1.35}
+  .row.due .sub{white-space:normal;overflow:visible;font-size:12px;line-height:1.75}
   .money.done{color:#0b8a4b;font-size:14px}
   .paybtn{border:0;background:#b54708;color:#fff;font-weight:800;font-size:14px;
     padding:10px 14px;border-radius:999px;cursor:pointer;font-family:inherit;flex:none}
@@ -227,6 +251,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     .sec h2{font-size:16px}
     .share{padding:7px 10px;font-size:12.5px}
     .duetotal .ta{font-size:18px}
+    .avatar{width:40px;height:40px;font-size:17px}
+    .paybtn,.advpay{padding:9px 11px;font-size:13.5px}
+    .money.due{font-size:14.5px}
+    .advrow{gap:8px;padding:12px}
+    .advrow .give b{font-size:15px}
   }
 </style>
 </head>
@@ -284,6 +313,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     <div class="ta" id="kulDeneAmt">Rs 0</div>
     <button class="addduesmall" id="addDueHome" type="button"></button>
   </div>
+  <button class="advicebtn" id="adviceBtn" type="button" style="display:none"></button>
   <div id="duesHomeList"></div>
 
   <div class="sec">
@@ -340,6 +370,15 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   <button class="cancel" id="duesCancelBtn" type="button"></button>
 </div>
 
+<div class="sheet" id="adviceSheet" role="dialog" aria-modal="true">
+  <div class="grab" role="button" aria-label="Band karo" title="Band karo"></div>
+  <h3 id="adviceTitle" class="advice"></h3>
+  <p class="hint" id="adviceHint"></p>
+  <div class="advsum" id="adviceSummary"></div>
+  <div id="adviceList"></div>
+  <button class="cancel" id="adviceCancelBtn" type="button"></button>
+</div>
+
 <div class="sheet" id="dueSheet" role="dialog" aria-modal="true">
   <div class="grab" role="button" aria-label="Band karo" title="Band karo"></div>
   <h3 id="dueSheetTitle" class="due"></h3>
@@ -352,6 +391,13 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   <div class="amountbox due" id="dueAmountBox"><span>Rs</span>
     <input id="dueAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="0" autocomplete="off">
   </div>
+  <label class="f" id="dueCatLbl" for="dueCat"></label>
+  <select class="txt due" id="dueCat"></select>
+  <p class="cathint" id="dueCatHint"></p>
+
+  <label class="f" id="dueDateLbl" for="dueDate"></label>
+  <input class="date" id="dueDate" type="date">
+
   <p class="hint" id="dueInfo" style="margin-top:10px"></p>
 
   <div class="actions">
@@ -399,6 +445,7 @@ const lang = "ur";           // sirf Urdu (Roman Urdu + Urdu script)
 let view = new Date(); view.setDate(1);
 let sheetType = "out", editId = null, dueEditId = null;
 let duesReturn = false, payFromDues = false;  // Dene Hain sheet se aaye hon to Cancel/Save par wahin wapis
+let payFromAdvice = false, dueCatTouched = false;
 
 const T = {
   ur: {
@@ -460,7 +507,22 @@ const T = {
     personNone:"Koi nahi — aam kharcha",
     personCap:(name,rem)=>name+" ke baqi "+rs(rem)+" dene hain — is se zyada nahi de sakte.",
     personOver:(name,rem)=>"❌ "+name+" ke sirf "+rs(rem)+" baqi hain — is se zyada nahi de sakte.",
-    dueSuffix:" ko diye"
+    dueSuffix:" ko diye",
+    dueCatLbl:"Category • کس چیز کے ہیں؟ (kitni important hai, app ko isi se pata chalega)",
+    dueCatHint:(label,weight)=>label+" — importance "+weight+"/100. Naam se app khud andaza lagata hai, ghalat ho to badal lo.",
+    dueDateLbl:"Aakhri tareekh • آخری تاریخ (marzi hai — tareekh qareeb ho to ye upar aa jayega)",
+    adviceBtn:"🧮 Aaj kis ko kitna den?",
+    adviceTitle:"Aaj kis ko kitna den • آج کس کو کتنا دیں",
+    adviceHint:"Balance aur importance (weight) dekh kar mashwara hai. App khud payment nahi karega — Diya dabao to amount khud bhar jayega, badalna chaho to badal sakte ho.",
+    adviceNone:"Abhi kisi ke paise dene baqi nahi hain.",
+    adviceNoMoney:bal=>"Balance "+bal+" hai — abhi dene ke paise nahi hain. Pehle Paise Aaye add karo, phir app bata dega kis ko kitna den. Bachat abhi zero.",
+    adviceSummary:(bal,kul,dena,bachat)=>"Balance <b>"+bal+"</b> • Kul dene hain <b>"+kul+"</b><br>Abhi do <b>"+dena+"</b> • Bachat mein rakho <b>"+bachat+"</b>",
+    adviceBachatWhyEss:"Bachat abhi zero hai, kyunke sab se important (90 ya upar) wale abhi pure nahi hue — pehle zaroorat, phir bachat.",
+    adviceBachatWhyHalf:"Important wale pure ho gaye, is liye bache hue ka aadha bachat aur aadha baqi walon ko — bachat bhi bane, udhaar bhi ghatay.",
+    adviceBachatWhyAll:"Sab ke paise pure de sakte ho — baqi saara bachat mein rakho.",
+    adviceGive:"Do", adviceFull:"Poora de do ✓", adviceLeft:amt=>"baqi reh jayega "+amt,
+    adviceZero:"Abhi nahi — paise kam hain", adviceSmall:"Chhota baqi hai, clear kar do",
+    adviceDueSoon:"⏰ tareekh qareeb hai", adviceWeight:w=>"importance "+w+"/100"
   }
 };
 const t = () => T[lang];
@@ -480,21 +542,85 @@ function iconFor(name, type){
     [/khana|food|hotel|chai|چائے|کھانا/, "🍽️"],
     [/bijli|electric|bill|بجلی/, "💡"],
     [/dawai|medicine|doctor|دوائی/, "💊"],
-    [/bach|kids|school|fee|بچ/, "🎒"],
+    [/bach|kids|fee|بچ/, "🎒"],
     [/udhaar|loan|ادھار/, "🤝"],
     [/kapr|cloth|کپڑ/, "👕"],
-    [/safar|travel|bus|rickshaw|taxi/, "🚌"]
   ];
   for (const [re, ic] of map) if (re.test(s)) return ic;
   return type === "in" ? "💵" : "🧾";
 }
 
 function newId(){ return Date.now() * 1000 + Math.floor(Math.random() * 1000); }
+
+/* Categories aur weights: 100 = sab se pehle, na diya to ghar rukega.
+   Pakistan ke ghar ki aam cheezein. App ko isi weight se pata chalta hai
+   kia kitna important hai, aur "Aaj kis ko kitna den" ka mashwara banta hai. */
+const CATEGORIES = [
+  {id:"kiraya",    icon:"🏠", label:"Kiraya / Ghar",            weight:100, keys:["kiraya","rent","makan malik","کرایہ"]},
+  {id:"bijli",     icon:"💡", label:"Bijli / Gas bill",         weight:98,  keys:["bijli","gas bill","wapda","lesco","bill","بجلی"]},
+  {id:"dawai",     icon:"💊", label:"Dawai / Ilaaj",            weight:97,  keys:["dawai","doctor","hospital","ilaaj","clinic","دوائی"]},
+  {id:"doodh",     icon:"🥛", label:"Doodh / Dahi",             weight:95,  keys:["doodh","dahi","lassi","دودھ"]},
+  {id:"ration",    icon:"🛒", label:"Ghar ka soda / Ration",    weight:94,  keys:["karyana","soda","ration","aata","chawal","cheeni","ghee","chai patti","کریانہ"]},
+  {id:"sabzi",     icon:"🥦", label:"Sabzi / Gosht / Phal",     weight:93,  keys:["sabzi","gosht","phal","machli","murghi","سبزی"]},
+  {id:"fees",      icon:"🎒", label:"Bachon ki fees",           weight:92,  keys:["fees","fee","tuition"]},
+  {id:"petrol",    icon:"⛽", label:"Petrol / Diesel",          weight:90,  keys:["petrol","diesel","cng","پٹرول"]},
+  {id:"committee", icon:"👥", label:"Committee (BC)",           weight:89,  keys:["committee","commiti"," bc"]},
+  {id:"qist",      icon:"🏦", label:"Qist / Loan",              weight:88,  keys:["qist","loan","bank","قسط"]},
+  {id:"tax",       icon:"🧾", label:"Tax / Challan / Documents",weight:87,  keys:["tax","challan","cnic","document"]},
+  {id:"ups",       icon:"🔋", label:"UPS / Generator / Battery",weight:86,  keys:["ups","generator","battery","inverter"]},
+  {id:"mobile",    icon:"📱", label:"Mobile / Internet",        weight:85,  keys:["mobile load","internet","wifi","package","load","موبائل"]},
+  {id:"bachon",    icon:"🧒", label:"Bachon ka kharcha",        weight:84,  keys:["bachon","bacha","pocket","بچوں"]},
+  {id:"udhaar",    icon:"🤝", label:"Udhaar / Dukaan khata",    weight:80,  keys:["udhaar","dukaan","khata","ادھار"]},
+  {id:"walidain",  icon:"👴", label:"Walidain / Buzurg",        weight:78,  keys:["walidain","ammi","abbu","buzurg","والدین"]},
+  {id:"zakat",     icon:"🕌", label:"Zakat / Sadqa",            weight:76,  keys:["zakat","sadqa","khairat","chanda","masjid","زکوٰۃ"]},
+  {id:"cylinder",  icon:"🔥", label:"Gas cylinder / LPG",       weight:74,  keys:["cylinder","lpg"]},
+  {id:"marammat",  icon:"🔧", label:"Ghar ki marammat",         weight:72,  keys:["marammat","plumber","electrician","mistri","paint"]},
+  {id:"kitchen",   icon:"🍳", label:"Bartan / Kitchen ki cheez",weight:68,  keys:["bartan","kitchen","fridge"]},
+  {id:"kapray",    icon:"👕", label:"Kapray / Jootay",          weight:65,  keys:["kapray","kapr","jootay","darzi","کپڑے"]},
+  {id:"eid",       icon:"🌙", label:"Eid / Ramzan",             weight:62,  keys:["eid","ramzan","iftar","عید"]},
+  {id:"qurbani",   icon:"🐐", label:"Qurbani",                  weight:60,  keys:["qurbani","قربانی"]},
+  {id:"shadi",     icon:"💍", label:"Shadi / Walima / Jahez",   weight:58,  keys:["shadi","walima","jahez","شادی"]},
+  {id:"furniture", icon:"🛋️", label:"Furniture / Ghar ki cheez",weight:55,  keys:["furniture","sofa","bistar","almari"]},
+  {id:"mehman",    icon:"🍽️", label:"Mehman nawazi",            weight:50,  keys:["mehman","dawat","مہمان"]},
+  {id:"gadget",    icon:"💻", label:"Mobile phone / Gadget",    weight:48,  keys:["mobile phone","naya mobile","laptop","computer","phone"]},
+  {id:"saloon",    icon:"✂️", label:"Saloon / Beauty",          weight:45,  keys:["saloon","barber","beauty","parlour"]},
+  {id:"cable",     icon:"📺", label:"Cable / Dish / TV",        weight:42,  keys:["cable","dish","tv"]},
+  {id:"ghoomna",   icon:"🎡", label:"Ghoomna / Bahar khana",    weight:25,  keys:["ghoomna","picnic","bahar khana","hotel khana"]},
+  {id:"shoq",      icon:"🎮", label:"Shoq / Ghair zaroori",     weight:20,  keys:["shoq","game","khilona"]}
+];
+const catById = id => CATEGORIES.find(c => c.id === id) || null;
+/* Naam se andaza: khaas lafz pehle check hote hain (masalan "mobile phone"
+   gadget hai, "mobile load" mobile hai). Na mile to Udhaar (80). */
+const GUESS_ORDER = ["gadget","doodh","bijli","kiraya","dawai","ration","sabzi","fees","petrol",
+  "committee","qist","tax","ups","cylinder","mobile","zakat","walidain","bachon","marammat",
+  "kitchen","kapray","eid","qurbani","shadi","furniture","mehman","saloon","cable","ghoomna","shoq","udhaar"];
+function guessCat(name){
+  const s = " " + String(name || "").toLowerCase() + " ";
+  for (const id of GUESS_ORDER){
+    const c = catById(id);
+    if (c && c.keys.some(k => s.includes(k))) return id;
+  }
+  return "udhaar";
+}
+function dueCat(due){ return catById(due && due.cat) || catById(guessCat(due && due.name)); }
+/* Aakhri tareekh qareeb (3 din ya guzar gayi) ho to importance badh jati hai */
+function dueSoon(due){
+  if (!due || !due.dueDate) return false;
+  const today = dayKey(new Date());
+  const limit = new Date(); limit.setDate(limit.getDate() + 3);
+  return due.dueDate <= dayKey(limit);
+}
+function effWeight(due){
+  const w = dueCat(due).weight;
+  return dueSoon(due) ? Math.min(105, w + 15) : w;
+}
 function cleanDues(arr){
   if (!Array.isArray(arr)) return [];
   return arr.filter(d => d && typeof d.id === "number" && typeof d.name === "string" && d.name.trim()
       && typeof d.total === "number" && d.total > 0)
     .map(d => ({id:d.id, name:String(d.name).slice(0,80), total:d.total,
+                cat: catById(d.cat) ? d.cat : guessCat(d.name),
+                dueDate: (typeof d.dueDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.dueDate)) ? d.dueDate : "",
                 updatedAt: typeof d.updatedAt === "number" ? d.updatedAt : d.id}));
 }
 function dueById(id){ return dues.find(d => d.id === id) || null; }
@@ -645,7 +771,9 @@ function dueRowHtml(r){
   return '<div class="row due" data-due-edit="' + r.due.id + '" role="button" tabindex="0">'
     + avatarHtml(r.due.name, done)
     + '<div class="mid"><div class="name" dir="auto">' + esc(r.due.name) + '</div>'
-    + '<div class="sub">' + esc(L.dueKul) + ' ' + esc(rs(r.due.total))
+    + '<div class="sub">' + esc(dueCat(r.due).icon + ' ' + dueCat(r.due).label)
+    + (dueSoon(r.due) && !done ? ' • ' + esc(L.adviceDueSoon) : '')
+    + ' • ' + esc(L.dueKul) + ' ' + esc(rs(r.due.total))
     + (r.paid > 0 ? ' • ' + esc(L.duePaid) + ' ' + esc(rs(r.paid)) : '') + '</div></div>'
     + (done
         ? '<div class="money done">' + esc(L.dueDone) + '</div>'
@@ -657,7 +785,8 @@ function renderDues(){
   const L = t();
   dues = cleanDues(dues);
   const rows = dues.map(d => ({due:d, paid:paidFor(d.id), baqi:dueRemaining(d)}))
-    .sort((a,b) => (a.baqi > 0 ? 0 : 1) - (b.baqi > 0 ? 0 : 1) || b.baqi - a.baqi || a.due.id - b.due.id);
+    .sort((a,b) => (a.baqi > 0 ? 0 : 1) - (b.baqi > 0 ? 0 : 1)
+      || effWeight(b.due) - effWeight(a.due) || b.baqi - a.baqi || a.due.id - b.due.id);
   const totalBaqi = rows.reduce((sum,r) => sum + r.baqi, 0);
   const pendingRows = rows.filter(r => r.baqi > 0);
   /* Home: heading + kitno ke baqi (badge) + kul dene hain + pehle 5 ki list */
@@ -668,6 +797,8 @@ function renderDues(){
   $("kulDeneLbl").textContent = L.kulDene;
   $("kulDeneAmt").textContent = rs(totalBaqi);
   $("addDueHome").textContent = L.addDueShort;
+  $("adviceBtn").textContent = L.adviceBtn;
+  $("adviceBtn").style.display = pendingRows.length ? "block" : "none";
   $("duesHomeList").innerHTML = !rows.length
     ? '<div class="duesempty">' + esc(L.duesHomeEmpty) + '</div>'
     : !pendingRows.length
@@ -682,7 +813,7 @@ function renderDues(){
     : '<div class="duesempty">🤝 ' + esc(L.duesEmpty) + '</div>';
 }
 
-function openSheet(type, item, personId){
+function openSheet(type, item, personId, suggestedAmount){
   if (item || !personId) payFromDues = false;
   sheetType = type; editId = item ? item.id : null;
   const L = t();
@@ -697,7 +828,7 @@ function openSheet(type, item, personId){
   $("saveBtn").className = "save " + type;
   $("cancelBtn").textContent = L.cancel;
   $("amountBox").className = "amountbox " + type;
-  $("amount").value = item ? item.amount : "";
+  $("amount").value = item ? item.amount : (suggestedAmount > 0 ? suggestedAmount : "");
   $("what").value = item ? item.what : "";
   $("date").value = item ? item.date : dayKey(new Date());
   $("date").max = dayKey(new Date());
@@ -775,11 +906,11 @@ function closeSheet(){
   if ($("famSheet").classList.contains("open") && famFirstLoad) markCodeSeen();
   famFirstLoad = false;
   $("veil").classList.remove("open");
-  for (const sh of [$("sheet"), $("famSheet"), $("duesSheet"), $("dueSheet")]){
+  for (const sh of [$("sheet"), $("famSheet"), $("duesSheet"), $("dueSheet"), $("adviceSheet")]){
     sh.classList.remove("open"); sh.classList.remove("kb");
     sh.style.bottom = ""; sh.style.maxHeight = "";
   }
-  editId = null; dueEditId = null; duesReturn = false; payFromDues = false;
+  editId = null; dueEditId = null; duesReturn = false; payFromDues = false; payFromAdvice = false;
   if (document.activeElement) document.activeElement.blur();
 }
 
@@ -789,7 +920,7 @@ function fitSheets(){
   const vv = window.visualViewport;
   const vh = vv ? vv.height : window.innerHeight;
   const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
-  for (const sh of [$("sheet"), $("famSheet"), $("duesSheet"), $("dueSheet")]){
+  for (const sh of [$("sheet"), $("famSheet"), $("duesSheet"), $("dueSheet"), $("adviceSheet")]){
     if (!sh.classList.contains("open")) continue;
     sh.style.bottom = kb + "px";
     sh.style.maxHeight = Math.max(240, vh - 8) + "px";
@@ -813,7 +944,7 @@ if (window.visualViewport){
   visualViewport.addEventListener("scroll", fitSheets);
 }
 window.addEventListener("resize", fitSheets);
-for (const id of ["amount","what","date","famCode","person","dueName","dueAmount"]){
+for (const id of ["amount","what","date","famCode","person","dueName","dueAmount","dueCat","dueDate"]){
   $(id).addEventListener("focus", () => setTimeout(() => keepVisible($(id)), 350));
 }
 let toastTimer;
@@ -825,7 +956,11 @@ function toast(msg){
 $("addIn").onclick = () => openSheet("in");
 $("addOut").onclick = () => openSheet("out");
 $("veil").onclick = closeSheet;
-$("cancelBtn").onclick = () => { if (payFromDues){ payFromDues = false; openDuesSheet(); } else closeSheet(); };
+$("cancelBtn").onclick = () => {
+  if (payFromAdvice){ payFromAdvice = false; openAdviceSheet(); }
+  else if (payFromDues){ payFromDues = false; openDuesSheet(); }
+  else closeSheet();
+};
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
 for (const g of document.querySelectorAll(".grab")) g.onclick = closeSheet;
 
@@ -886,7 +1021,9 @@ $("saveBtn").onclick = () => {
   save();
   const d = new Date(date+"T00:00:00");
   view = new Date(d.getFullYear(), d.getMonth(), 1);
+  const backToAdvice = payFromAdvice;
   closeSheet(); render(); toast(recMsg || L.saved);
+  if (backToAdvice) openAdviceSheet();
 };
 
 $("list").addEventListener("click", e => {
@@ -925,11 +1062,127 @@ function openDuesSheet(){
   $("sheet").classList.remove("open");
   $("dueSheet").classList.remove("open");
   $("famSheet").classList.remove("open");
+  $("adviceSheet").classList.remove("open");
   $("veil").classList.add("open");
   $("duesSheet").classList.add("open");
   $("duesSheet").scrollTop = 0;
   fitSheets();
 }
+/* Aaj kis ko kitna den — balance + importance (weight) par mashwara.
+   Usool: pehle 90 ya upar wale (kiraya se petrol tak) pure, jahan paise
+   khatam wahan aadha, us se neeche abhi kuch nahi, bachat zero.
+   Important pure ho jayen to bache hue ka aadha bachat, aadha baqi walon ko
+   (chhota baqi <= Rs 500 pehle clear, taake list chhoti hoti jaye).
+   Sab pure ho saken to baqi saara bachat. App khud payment nahi karta. */
+function currentBalance(){
+  const now = new Date();
+  let tin = 0, tout = 0;
+  for (const i of items){
+    const d = new Date(i.date + "T00:00:00");
+    if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth())
+      (i.type === "in" ? tin += i.amount : tout += i.amount);
+  }
+  return tin - tout;
+}
+function computeAdvice(balance, pending){
+  const rows = pending.map(r => ({due:r.due, baqi:r.baqi, w:effWeight(r.due), give:0, small:false}))
+    .sort((a,b) => b.w - a.w || a.baqi - b.baqi || a.due.id - b.due.id);
+  const kul = rows.reduce((sum,r) => sum + r.baqi, 0);
+  let bachat = 0, why = "ess";
+  if (balance <= 0 || !rows.length) return {rows, kul, bachat, why, dena:0};
+  let remaining = balance;
+  const essentials = rows.filter(r => r.w >= 90);
+  const lower = rows.filter(r => r.w < 90);
+  for (const r of essentials){
+    if (remaining <= 0) break;
+    r.give = Math.min(r.baqi, remaining);
+    remaining -= r.give;
+  }
+  const essDone = essentials.every(r => r.give >= r.baqi - 0.001);
+  if (essDone && remaining > 0){
+    const lowerKul = lower.reduce((sum,r) => sum + r.baqi, 0);
+    if (lowerKul <= remaining){
+      for (const r of lower) r.give = r.baqi;
+      bachat = remaining - lowerKul;
+      why = "all";
+    } else {
+      let pool = Math.floor(remaining / 2);
+      bachat = remaining - pool;
+      why = "half";
+      const order = lower.slice().sort((a,b) =>
+        ((a.baqi <= 500 ? 0 : 1) - (b.baqi <= 500 ? 0 : 1)) || b.w - a.w || a.baqi - b.baqi);
+      for (const r of order){
+        if (pool <= 0) break;
+        r.give = Math.min(r.baqi, pool);
+        if (r.baqi <= 500 && r.give >= r.baqi - 0.001) r.small = true;
+        pool -= r.give;
+      }
+      bachat += pool;   /* pool bach jaye to woh bhi bachat */
+    }
+  }
+  const dena = rows.reduce((sum,r) => sum + r.give, 0);
+  return {rows, kul, bachat, why, dena};
+}
+function openAdviceSheet(){
+  const L = t();
+  dues = cleanDues(dues);
+  const pending = dues.map(d => ({due:d, paid:paidFor(d.id), baqi:dueRemaining(d)}))
+    .filter(r => r.baqi > 0);
+  const balance = currentBalance();
+  const adv = computeAdvice(balance, pending);
+  $("adviceTitle").textContent = L.adviceTitle;
+  $("adviceHint").textContent = L.adviceHint;
+  $("adviceCancelBtn").textContent = L.cancel;
+  if (!pending.length){
+    $("adviceSummary").innerHTML = esc(L.adviceNone);
+    $("adviceList").innerHTML = "";
+  } else if (balance <= 0){
+    $("adviceSummary").innerHTML = esc(L.adviceNoMoney(rs(balance)));
+    $("adviceList").innerHTML = adv.rows.map(r => adviceRowHtml(r)).join("");
+  } else {
+    const why = adv.why === "all" ? L.adviceBachatWhyAll
+      : adv.why === "half" ? L.adviceBachatWhyHalf : L.adviceBachatWhyEss;
+    $("adviceSummary").innerHTML =
+      L.adviceSummary(rs(balance), rs(adv.kul), rs(adv.dena), rs(adv.bachat))
+      + "<br>" + esc(why);
+    $("adviceList").innerHTML = adv.rows.map(r => adviceRowHtml(r)).join("");
+  }
+  $("sheet").classList.remove("open");
+  $("duesSheet").classList.remove("open");
+  $("dueSheet").classList.remove("open");
+  $("famSheet").classList.remove("open");
+  $("veil").classList.add("open");
+  $("adviceSheet").classList.add("open");
+  $("adviceSheet").scrollTop = 0;
+  fitSheets();
+}
+function adviceRowHtml(r){
+  const L = t(), cat = dueCat(r.due);
+  const left = Math.max(0, r.baqi - r.give);
+  return '<div class="advrow' + (r.give > 0 ? '' : ' zero') + '">'
+    + '<div class="mid"><div class="name" dir="auto">' + esc(r.due.name) + '</div>'
+    + '<div class="sub">' + esc(cat.icon + ' ' + cat.label) + ' • ' + cat.weight + '/100'
+    + (dueSoon(r.due) ? ' • ' + esc(L.adviceDueSoon) : '')
+    + (r.small ? ' • ' + esc(L.adviceSmall) : '')
+    + '<br>' + esc(L.dueBaqi) + ' ' + esc(rs(r.baqi)) + '</div></div>'
+    + (r.give > 0
+        ? '<div class="give"><b>' + esc(L.adviceGive) + ' ' + esc(rs(r.give)) + '</b><span>'
+          + esc(left > 0 ? L.adviceLeft(rs(left)) : L.adviceFull) + '</span></div>'
+          + '<button class="advpay" data-advice-pay="' + r.due.id + '" data-advice-amt="' + r.give
+          + '" type="button">' + esc(L.duePay) + '</button>'
+        : '<div class="give"><span>' + esc(L.adviceZero) + '</span></div>')
+    + '</div>';
+}
+$("adviceBtn").onclick = openAdviceSheet;
+$("adviceCancelBtn").onclick = closeSheet;
+$("adviceList").addEventListener("click", e => {
+  const pay = e.target.closest("[data-advice-pay]");
+  if (!pay) return;
+  payFromAdvice = true; payFromDues = false;
+  $("adviceSheet").classList.remove("open");
+  openSheet("out", null, Number(pay.dataset.advicePay), Number(pay.dataset.adviceAmt));
+});
+
 function openDueSheet(due, fromList){
   duesReturn = !!fromList;
   $("duesSheet").classList.remove("open");
@@ -946,6 +1199,14 @@ function openDueSheet(due, fromList){
   $("dueDeleteBtn").style.display = due ? "block" : "none";
   $("dueName").value = due ? due.name : "";
   $("dueAmount").value = due ? due.total : "";
+  $("dueCatLbl").textContent = L.dueCatLbl;
+  $("dueCat").innerHTML = CATEGORIES.map(c =>
+    '<option value="' + c.id + '">' + esc(c.icon + ' ' + c.label + ' — ' + c.weight) + '</option>').join("");
+  dueCatTouched = !!due;
+  $("dueCat").value = due ? dueCat(due).id : guessCat("");
+  updateDueCatHint();
+  $("dueDateLbl").textContent = L.dueDateLbl;
+  $("dueDate").value = due && due.dueDate ? due.dueDate : "";
   $("dueInfo").textContent = due && paidFor(due.id) > 0
     ? L.dueInfo(paidFor(due.id), dueRemaining(due)) : "";
   $("veil").classList.add("open");
@@ -955,6 +1216,14 @@ function openDueSheet(due, fromList){
   setTimeout(() => { $(due ? "dueAmount" : "dueName").focus({preventScroll:true});
                      keepVisible($(due ? "dueAmount" : "dueName")); }, 300);
 }
+function updateDueCatHint(){
+  const c = catById($("dueCat").value) || catById("udhaar");
+  $("dueCatHint").textContent = t().dueCatHint(c.icon + " " + c.label, c.weight);
+}
+$("dueCat").addEventListener("change", () => { dueCatTouched = true; updateDueCatHint(); });
+$("dueName").addEventListener("input", () => {
+  if (!dueCatTouched){ $("dueCat").value = guessCat($("dueName").value); updateDueCatHint(); }
+});
 $("addDueBtn").onclick = () => openDueSheet(null, true);
 $("addDueHome").onclick = () => openDueSheet(null, false);
 $("duesAllBtn").onclick = openDuesSheet;
@@ -970,9 +1239,11 @@ $("dueSaveBtn").onclick = () => {
     const paid = paidFor(dueEditId);
     if (total < paid - 0.001){ toast(L.dueTooLow(paid)); $("dueAmount").focus(); return; }
     const d = dueById(dueEditId);
-    if (d){ d.name = name; d.total = total; d.updatedAt = Date.now(); }
+    if (d){ d.name = name; d.total = total; d.cat = $("dueCat").value;
+            d.dueDate = $("dueDate").value || ""; d.updatedAt = Date.now(); }
   } else {
-    dues.push({id: newId(), name, total, updatedAt: Date.now()});
+    dues.push({id: newId(), name, total, cat: $("dueCat").value,
+               dueDate: $("dueDate").value || "", updatedAt: Date.now()});
   }
   save(); render();
   if (duesReturn) openDuesSheet(); else closeSheet();
