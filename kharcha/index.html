@@ -513,15 +513,17 @@ const T = {
     dueDateLbl:"Aakhri tareekh • آخری تاریخ (marzi hai — tareekh qareeb ho to ye upar aa jayega)",
     adviceBtn:"🧮 Aaj kis ko kitna den?",
     adviceTitle:"Aaj kis ko kitna den • آج کس کو کتنا دیں",
-    adviceHint:"Balance aur importance (weight) dekh kar mashwara hai. App khud payment nahi karega — Diya dabao to amount khud bhar jayega, badalna chaho to badal sakte ho.",
+    adviceHint:"Balance aur importance (weight) dekh kar mashwara hai. Adhoora hissa kam se kam Rs 1,000 ka hoga — Rs 60 jaisa chhota hissa kisi ko nahi diya jayega, woh bachat mein rahega. Kisi ka kul baqi hi Rs 1,000 se kam ho to woh poora clear ho sakta hai. App khud payment nahi karega — Diya dabao to amount khud bhar jayega, badalna chaho to badal sakte ho.",
     adviceNone:"Abhi kisi ke paise dene baqi nahi hain.",
     adviceNoMoney:bal=>"Balance "+bal+" hai — abhi dene ke paise nahi hain. Pehle Paise Aaye add karo, phir app bata dega kis ko kitna den. Bachat abhi zero.",
     adviceSummary:(bal,kul,dena,bachat)=>"Balance <b>"+bal+"</b> • Kul dene hain <b>"+kul+"</b><br>Abhi do <b>"+dena+"</b> • Bachat mein rakho <b>"+bachat+"</b>",
     adviceBachatWhyEss:"Bachat abhi zero hai, kyunke sab se important (90 ya upar) wale abhi pure nahi hue — pehle zaroorat, phir bachat.",
+    adviceBachatWhyEssMin:"Sab se important (90 ya upar) wale abhi pure nahi hue — pehle zaroorat, phir bachat. Jo hissa Rs 1,000 se kam bacha, woh kisi ko nahi diya, bachat mein rakha hai.",
     adviceBachatWhyHalf:"Important wale pure ho gaye, is liye bache hue ka aadha bachat aur aadha baqi walon ko — bachat bhi bane, udhaar bhi ghatay.",
     adviceBachatWhyAll:"Sab ke paise pure de sakte ho — baqi saara bachat mein rakho.",
     adviceGive:"Do", adviceFull:"Poora de do ✓", adviceLeft:amt=>"baqi reh jayega "+amt,
-    adviceZero:"Abhi nahi — paise kam hain", adviceSmall:"Chhota baqi hai, clear kar do",
+    adviceZero:"Abhi nahi — paise kam hain", adviceZeroMin:"Abhi nahi — Rs 1,000 se kam hissa nahi dena",
+    adviceSmall:"Chhota baqi hai, clear kar do",
     adviceDueSoon:"⏰ tareekh qareeb hai", adviceWeight:w=>"importance "+w+"/100"
   }
 };
@@ -1073,6 +1075,9 @@ function openDuesSheet(){
    khatam wahan aadha, us se neeche abhi kuch nahi, bachat zero.
    Important pure ho jayen to bache hue ka aadha bachat, aadha baqi walon ko
    (chhota baqi <= Rs 500 pehle clear, taake list chhoti hoti jaye).
+   Adhoora hissa kam se kam Rs 1,000 ka hoga: Rs 60 jaisa bacha hua hissa
+   kisi ko nahi diya jata, woh bachat mein rehta hai. Haan, kisi ka kul
+   baqi hi Rs 1,000 se kam ho to woh poora clear ho sakta hai.
    Sab pure ho saken to baqi saara bachat. App khud payment nahi karta. */
 function currentBalance(){
   const now = new Date();
@@ -1084,8 +1089,14 @@ function currentBalance(){
   }
   return tin - tout;
 }
+const ADVICE_MIN = 1000;   /* adhoora hissa is se kam nahi hoga */
+function adviceAmount(baqi, available){
+  if (available <= 0) return 0;
+  if (baqi <= available) return baqi;   /* poora clear — baqi chhota ho tab bhi */
+  return available >= ADVICE_MIN ? available : 0;
+}
 function computeAdvice(balance, pending){
-  const rows = pending.map(r => ({due:r.due, baqi:r.baqi, w:effWeight(r.due), give:0, small:false}))
+  const rows = pending.map(r => ({due:r.due, baqi:r.baqi, w:effWeight(r.due), give:0, small:false, minSkip:false}))
     .sort((a,b) => b.w - a.w || a.baqi - b.baqi || a.due.id - b.due.id);
   const kul = rows.reduce((sum,r) => sum + r.baqi, 0);
   let bachat = 0, why = "ess";
@@ -1095,10 +1106,12 @@ function computeAdvice(balance, pending){
   const lower = rows.filter(r => r.w < 90);
   for (const r of essentials){
     if (remaining <= 0) break;
-    r.give = Math.min(r.baqi, remaining);
+    r.give = adviceAmount(r.baqi, remaining);
+    if (!r.give) r.minSkip = true;   /* Rs 1,000 se kam bacha — agla chhota poora clear ho sakta hai */
     remaining -= r.give;
   }
   const essDone = essentials.every(r => r.give >= r.baqi - 0.001);
+  if (!essDone) bachat = remaining;   /* minimum se kam bacha hua hissa rakha hai, kisi ko nahi diya */
   if (essDone && remaining > 0){
     const lowerKul = lower.reduce((sum,r) => sum + r.baqi, 0);
     if (lowerKul <= remaining){
@@ -1113,7 +1126,8 @@ function computeAdvice(balance, pending){
         ((a.baqi <= 500 ? 0 : 1) - (b.baqi <= 500 ? 0 : 1)) || b.w - a.w || a.baqi - b.baqi);
       for (const r of order){
         if (pool <= 0) break;
-        r.give = Math.min(r.baqi, pool);
+        r.give = adviceAmount(r.baqi, pool);
+        if (!r.give){ r.minSkip = true; continue; }   /* chhota hissa nahi — agla poora clear ho sakta hai */
         if (r.baqi <= 500 && r.give >= r.baqi - 0.001) r.small = true;
         pool -= r.give;
       }
@@ -1141,7 +1155,8 @@ function openAdviceSheet(){
     $("adviceList").innerHTML = adv.rows.map(r => adviceRowHtml(r)).join("");
   } else {
     const why = adv.why === "all" ? L.adviceBachatWhyAll
-      : adv.why === "half" ? L.adviceBachatWhyHalf : L.adviceBachatWhyEss;
+      : adv.why === "half" ? L.adviceBachatWhyHalf
+      : adv.bachat > 0 ? L.adviceBachatWhyEssMin : L.adviceBachatWhyEss;
     $("adviceSummary").innerHTML =
       L.adviceSummary(rs(balance), rs(adv.kul), rs(adv.dena), rs(adv.bachat))
       + "<br>" + esc(why);
@@ -1170,7 +1185,7 @@ function adviceRowHtml(r){
           + esc(left > 0 ? L.adviceLeft(rs(left)) : L.adviceFull) + '</span></div>'
           + '<button class="advpay" data-advice-pay="' + r.due.id + '" data-advice-amt="' + r.give
           + '" type="button">' + esc(L.duePay) + '</button>'
-        : '<div class="give"><span>' + esc(L.adviceZero) + '</span></div>')
+        : '<div class="give"><span>' + esc(r.minSkip ? L.adviceZeroMin : L.adviceZero) + '</span></div>')
     + '</div>';
 }
 $("adviceBtn").onclick = openAdviceSheet;
