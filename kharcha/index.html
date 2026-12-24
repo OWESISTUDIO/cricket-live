@@ -47,40 +47,47 @@
   .card .lbl{font-size:14px;opacity:.92;line-height:2}
   .balance{font-size:42px;font-weight:800;letter-spacing:-.5px;margin:2px 0 4px;word-break:break-all}
   .balance.neg{color:#ffd9d4}
-  .split{display:flex;gap:0;margin-top:14px;border-top:1px solid rgba(255,255,255,.25);padding-top:14px;position:relative;z-index:1}
-  .split>div{flex:1;min-width:0}
-  .split>div+div{border-left:1px solid rgba(255,255,255,.25);padding-left:16px}
-  .split .t{font-size:13px;line-height:1.9;opacity:.92;display:flex;align-items:center;gap:6px}
-  .dot{width:22px;height:22px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
-  .dot.in{color:#0b8a4b}.dot.out{color:#e23b2e}
-  .split .amt{font-size:21px;font-weight:800;margin-top:3px;word-break:break-all}
-  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.25);margin-top:16px;overflow:hidden;position:relative;z-index:1;display:none}
-  .bar i{display:block;height:100%;background:#7ee2ae;border-radius:99px;transition:width .4s}
+  .balhint{display:inline-block;margin-top:8px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);
+    border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:600;position:relative;z-index:1;line-height:1.9}
 
-  .bigbtns{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin:14px 0 6px}
-  /* Dene Hain ka chhota button — dono bade buttonon ke beech mein */
-  .duemid{position:relative;width:66px;align-self:center;border:0;border-radius:20px;padding:14px 4px;color:#fff;
-    background:linear-gradient(150deg,#dc6803,#b54708);cursor:pointer;font-family:inherit;text-align:center;
-    box-shadow:0 8px 18px rgba(181,71,8,.35)}
-  .duemid:active{transform:scale(.96)}
-  .duemid .sign{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.95);
-    display:flex;align-items:center;justify-content:center;font-size:16px;margin:0 auto 6px}
-  .duemid b{font-size:14.5px;display:block;line-height:1.25}
-  /* kitno ke paise baqi hain — chhota sa number button ke kone par */
-  .duebadge{position:absolute;top:-8px;right:-8px;min-width:25px;height:25px;padding:0 6px;border-radius:999px;
-    background:#fff;color:#b54708;border:2px solid #b54708;font-size:12.5px;font-weight:800;
-    display:none;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(181,71,8,.35)}
-  .duebadge.show{display:flex}
-  .big{border:0;border-radius:22px;padding:16px 14px;color:#fff;text-align:left;cursor:pointer;
+  .bigbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 12px}
+  .big{border:0;border-radius:22px;padding:18px 16px;color:#fff;text-align:left;cursor:pointer;
     box-shadow:0 10px 22px rgba(0,0,0,.16);font-family:inherit}
   .big:active{transform:scale(.98)}
   .big.in{background:linear-gradient(150deg,#12b76a,#0b8a4b)}
   .big.out{background:linear-gradient(150deg,#f04438,#d92d20)}
-  .big .sign{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin-bottom:10px}
+  .big .sign{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800;margin-bottom:10px}
   .big.in .sign{color:#0b8a4b}.big.out .sign{color:#d92d20}
-  .big b{font-size:18px;display:block;line-height:1.15;white-space:nowrap}
-  .big span{font-size:14.5px;opacity:.95;display:block;margin-top:2px;line-height:2}
-  .big small{font-size:12px;opacity:.85;display:block;margin-top:2px}
+  .big b{font-size:20px;display:block;line-height:1.15;white-space:nowrap}
+  .big span{font-size:15px;opacity:.95;display:block;margin-top:2px;line-height:2}
+
+  /* Kul Aamdani / Kul Kharcha — bade buttonon ke neeche */
+  .kulcards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .kulcard{border-radius:18px;padding:13px 15px;display:flex;align-items:center;gap:11px;min-width:0}
+  .kulcard.in{background:#dcf5e6}
+  .kulcard.out{background:#ffe9e6}
+  .kulcard .kic{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+    font-size:17px;font-weight:800;background:#fff}
+  .kulcard.in .kic{color:#0b8a4b}.kulcard.out .kic{color:#d92d20}
+  .kulcard .klbl{font-size:12.5px;font-weight:700;color:#33503f;line-height:1.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kulcard .kamt{font-size:19px;font-weight:800;line-height:1.2;word-break:break-all}
+  .kulcard.in .kamt{color:#0b8a4b}.kulcard.out .kamt{color:#d92d20}
+  .kulcard>div{min-width:0}
+
+  /* Dene Hain home par: kul amount + list saaf nazar aaye */
+  .duecount{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;
+    border-radius:999px;background:#d92d20;color:#fff;font-size:13px;font-weight:800;vertical-align:3px;margin-left:6px}
+  .duecount.hide{display:none}
+  .duetotal{display:flex;align-items:center;gap:10px;background:#fff7ed;border:1px solid #f3d9b8;border-radius:18px;
+    padding:12px 15px;margin-bottom:10px}
+  .duetotal .tl{flex:1;min-width:0;font-size:13.5px;font-weight:700;color:#93390a;line-height:1.9}
+  .duetotal .ta{font-size:21px;font-weight:800;color:#b54708;white-space:nowrap}
+  .addduesmall{border:0;background:#b54708;color:#fff;font-weight:800;font-size:14px;padding:10px 14px;
+    border-radius:999px;cursor:pointer;font-family:inherit;flex:none}
+  .addduesmall:active{background:#93390a}
+  .avatar{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:19px;font-weight:800}
+  .avatar.done{background:#12b76a}
 
   .sec{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}
   .sec h2{margin:0;font-size:18px;line-height:1.9;flex:1;min-width:0}
@@ -100,10 +107,9 @@
   .money.in{color:#0b8a4b}.money.out{color:#d92d20}
   .del{border:0;background:#f4f8f5;color:#8aa393;width:34px;height:34px;border-radius:11px;font-size:16px;cursor:pointer;flex:none}
 
-  /* Dene Hain sirf ek jagah: beech wala button. List usi ki sheet mein khulti hai. */
-  .duesempty{background:#fffaf3;border:1.5px dashed #f3d9b8;border-radius:18px;padding:18px;color:#5b7264;font-size:14.5px;line-height:1.7;text-align:center}
+  .duesempty{background:#fffaf3;border:1.5px dashed #f3d9b8;border-radius:18px;padding:16px;color:#5b7264;font-size:14px;line-height:1.8;text-align:center}
   #duesList{margin-top:4px}
-  #duesList .row{background:#fffaf3;border-color:#f3d9b8}
+  #duesList .row,#duesHomeList .row{background:#fff;border-color:#f3e3cb;box-shadow:0 3px 10px rgba(181,71,8,.06)}
   .addduebig{width:100%;border:0;border-radius:18px;padding:16px;font-size:17px;font-weight:800;color:#fff;
     background:#b54708;cursor:pointer;font-family:inherit;margin-top:12px}
   .addduebig:active{background:#93390a}
@@ -157,7 +163,7 @@
   .sheet.open{transform:none}
   /* keyboard khula ho to sheet chhoti + compact: amount wala khana hamesha nazar aaye, upar na jaye */
   .sheet.kb{padding-top:10px}
-  .sheet.kb .grab{display:none}
+  #sheet.kb .grab{display:none}
   .sheet.kb .hint{display:none}
   .sheet.kb h3{font-size:19px}
   .sheet.kb label.f{margin:7px 0 5px;line-height:1.7}
@@ -165,9 +171,13 @@
   .sheet.kb input.txt,.sheet.kb input.date{padding:12px 16px}
   .sheet.kb .chips{margin-top:8px}
   .actions{position:sticky;bottom:0;background:#fff;padding:6px 0 2px;margin-top:14px}
-  .grab{width:84px;height:26px;margin:-6px auto 6px;cursor:pointer;position:relative}
+  /* Handle: poori chaudi, bada click area, sheet scroll ho to bhi upar chipka rahe.
+     Is par click karne se sheet band hoti hai — har sheet par. */
+  .grab{width:100%;height:42px;margin:-12px 0 2px;cursor:pointer;position:sticky;top:-14px;z-index:6;
+    background:#fff;border-radius:26px 26px 0 0}
   .grab::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    width:44px;height:5px;border-radius:99px;background:#d8e8dd}
+    width:56px;height:6px;border-radius:99px;background:#a9c6b4}
+  .grab:active::after{background:#0b8a4b}
   .sheet h3{margin:0 0 2px;font-size:22px}
   .sheet h3.in{color:#0b8a4b}.sheet h3.out{color:#d92d20}
   .sheet .hint{color:#5b7264;font-size:13.5px;margin:0 0 16px}
@@ -189,19 +199,34 @@
   .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#12241a;color:#fff;
     padding:13px 20px;border-radius:999px;font-weight:700;font-size:15px;z-index:30;transition:transform .3s;box-shadow:0 10px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
   .toast.show{transform:translate(-50%,0)}
-  [dir="rtl"] .split>div+div{border-left:0;border-right:1px solid rgba(255,255,255,.25);padding-left:0;padding-right:16px}
   [dir="rtl"] .big{text-align:right}
   [dir="rtl"] .row .money{text-align:left}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   input[type=number]{-moz-appearance:textfield;appearance:textfield}
-  /* chhoti screen: beech wala button aur bade button dono saaf rahen, kuch kata/toota na ho */
+  /* Har month wala toggle */
+  .recrow{display:flex;align-items:center;gap:12px;background:#f4fbf6;border:1.5px solid #d8e8dd;border-radius:18px;
+    padding:13px 15px;margin-top:16px;cursor:pointer}
+  .recrow .rt{flex:1;min-width:0}
+  .recrow .rt b{font-size:15.5px;display:block;line-height:1.9}
+  .recrow .rt span{font-size:12.5px;color:#5b7264;display:block;line-height:1.7}
+  .switch{position:relative;width:54px;height:32px;flex:none}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+  .switch i{position:absolute;inset:0;border-radius:999px;background:#c3d4c9;transition:background .2s}
+  .switch i::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+    background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .2s}
+  .switch input:checked + i{background:#0b8a4b}
+  .switch input:checked + i::after{left:25px}
+  .recbadge{color:#0b8a4b;font-weight:700}
+  /* chhoti screen: sab saaf rahe, kuch kata/toota na ho */
   @media (max-width:380px){
-    .bigbtns{gap:8px}
-    .duemid{width:60px}
-    .big{padding:15px 11px}
-    .big b{font-size:16.5px}
+    .bigbtns,.kulcards{gap:9px}
+    .big{padding:16px 13px}
+    .big b{font-size:18px}
+    .kulcard{padding:11px 12px;gap:8px}
+    .kulcard .kamt{font-size:17px}
     .sec h2{font-size:16px}
     .share{padding:7px 10px;font-size:12.5px}
+    .duetotal .ta{font-size:18px}
   }
 </style>
 </head>
@@ -227,31 +252,39 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   <section class="card" aria-label="Month total">
     <div class="lbl" id="balLbl"></div>
     <div class="balance" id="balance">Rs 0</div>
-    <div class="split">
-      <div>
-        <div class="t"><span class="dot in">↓</span><span id="inLbl"></span></div>
-        <div class="amt" id="totalIn">Rs 0</div>
-      </div>
-      <div>
-        <div class="t"><span class="dot out">↑</span><span id="outLbl"></span></div>
-        <div class="amt" id="totalOut">Rs 0</div>
-      </div>
-    </div>
-    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <span class="balhint" id="balHint"></span>
   </section>
 
   <div class="bigbtns">
     <button class="big in" id="addIn" type="button">
       <span class="sign">+</span><b id="addInT"></b><span id="addInS"></span>
     </button>
-    <button class="duemid" id="addDueMid" type="button" aria-label="Dene Hain kholo">
-      <span class="duebadge" id="dueBadge"></span>
-      <span class="sign">🤝</span><b>Dene<br>Hain</b>
-    </button>
     <button class="big out" id="addOut" type="button">
       <span class="sign">−</span><b id="addOutT"></b><span id="addOutS"></span>
     </button>
   </div>
+
+  <div class="kulcards">
+    <div class="kulcard in">
+      <span class="kic">↓</span>
+      <div><div class="klbl" id="kulInLbl"></div><div class="kamt" id="totalIn">Rs 0</div></div>
+    </div>
+    <div class="kulcard out">
+      <span class="kic">↑</span>
+      <div><div class="klbl" id="kulOutLbl"></div><div class="kamt" id="totalOut">Rs 0</div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2 id="duesHomeTitle"></h2>
+    <button class="share" id="duesAllBtn" type="button"></button>
+  </div>
+  <div class="duetotal">
+    <div class="tl" id="kulDeneLbl"></div>
+    <div class="ta" id="kulDeneAmt">Rs 0</div>
+    <button class="addduesmall" id="addDueHome" type="button"></button>
+  </div>
+  <div id="duesHomeList"></div>
 
   <div class="sec">
     <h2 id="listTitle"></h2>
@@ -264,7 +297,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
 <div class="veil" id="veil"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true">
-  <div class="grab"></div>
+  <div class="grab" role="button" aria-label="Band karo" title="Band karo"></div>
   <h3 id="sheetTitle"></h3>
   <p class="hint" id="sheetHint"></p>
 
@@ -277,6 +310,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   <input class="txt" id="what" type="text" autocomplete="off" maxlength="80">
   <div class="chips" id="chips"></div>
 
+  <div class="recrow" id="recWrap">
+    <div class="rt"><b id="recLbl"></b><span id="recHint"></span></div>
+    <span class="switch"><input type="checkbox" id="recToggle" aria-label="Har month wala"><i></i></span>
+  </div>
+
   <div id="personWrap" style="display:none">
     <label class="f" id="personLbl" for="person"></label>
     <select class="txt" id="person"></select>
@@ -286,6 +324,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   <label class="f" id="dateLbl" for="date"></label>
   <input class="date" id="date" type="date">
 
+
   <div class="actions">
     <button class="save" id="saveBtn" type="button"></button>
     <button class="cancel" id="cancelBtn" type="button"></button>
@@ -293,7 +332,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 </div>
 
 <div class="sheet" id="duesSheet" role="dialog" aria-modal="true">
-  <div class="grab"></div>
+  <div class="grab" role="button" aria-label="Band karo" title="Band karo"></div>
   <h3 id="duesSheetTitle" class="due"></h3>
   <p class="hint" id="duesSheetHint"></p>
   <div id="duesList"></div>
@@ -302,7 +341,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 </div>
 
 <div class="sheet" id="dueSheet" role="dialog" aria-modal="true">
-  <div class="grab"></div>
+  <div class="grab" role="button" aria-label="Band karo" title="Band karo"></div>
   <h3 id="dueSheetTitle" class="due"></h3>
   <p class="hint" id="dueSheetHint"></p>
 
@@ -323,7 +362,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 </div>
 
 <div class="sheet" id="famSheet" role="dialog" aria-modal="true">
-  <div class="grab"></div>
+  <div class="grab" role="button" aria-label="Band karo" title="Band karo"></div>
   <h3 id="famSheetTitle" class="in"></h3>
   <p class="hint" id="famSheetHint"></p>
   <p class="hint" id="famCurrent" style="font-weight:700;color:#0b8a4b"></p>
@@ -342,13 +381,17 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 "use strict";
 const $ = id => document.getElementById(id);
 const KEY = "kharcha-v1", FKEY = "kharcha-family", DKEY = "kharcha-deleted", SKEY = "kharcha-code-seen", CKEY = "kharcha-code-remembered",
-      DUEKEY = "kharcha-dues", DDELKEY = "kharcha-dues-deleted";
+      DUEKEY = "kharcha-dues", DDELKEY = "kharcha-dues-deleted",
+      RECKEY = "kharcha-recurring", RDELKEY = "kharcha-recurring-deleted";
 let items = [], deleted = [];
 try { items = JSON.parse(localStorage.getItem(KEY) || "[]"); if (!Array.isArray(items)) items = []; } catch(e){ items = []; }
 try { deleted = JSON.parse(localStorage.getItem(DKEY) || "[]"); if (!Array.isArray(deleted)) deleted = []; } catch(e){ deleted = []; }
 let dues = [], duesDeleted = [];
 try { dues = JSON.parse(localStorage.getItem(DUEKEY) || "[]"); if (!Array.isArray(dues)) dues = []; } catch(e){ dues = []; }
 try { duesDeleted = JSON.parse(localStorage.getItem(DDELKEY) || "[]"); if (!Array.isArray(duesDeleted)) duesDeleted = []; } catch(e){ duesDeleted = []; }
+let recurring = [], recDeleted = [];
+try { recurring = JSON.parse(localStorage.getItem(RECKEY) || "[]"); if (!Array.isArray(recurring)) recurring = []; } catch(e){ recurring = []; }
+try { recDeleted = JSON.parse(localStorage.getItem(RDELKEY) || "[]"); if (!Array.isArray(recDeleted)) recDeleted = []; } catch(e){ recDeleted = []; }
 let family = (localStorage.getItem(FKEY) || "").trim().toLowerCase();
 let rememberedCode = (localStorage.getItem(CKEY) || family || "").trim().toLowerCase();
 let famLive = false;
@@ -362,6 +405,8 @@ const T = {
     app:"Kharcha", tag:"Paise Aaye • Paise Gaye",
     bal:"Is mahine ka balance • اس مہینے کا بیلنس",
     inn:"Paise Aaye", out:"Paise Gaye",
+    balHint:"Kul Aamdani − Kul Kharcha = ye bacha",
+    kulIn:"Kul Aamdani", kulOut:"Kul Kharcha",
     addIn:"Paise Aaye", addInS:"پیسے آئے",
     addOut:"Paise Gaye", addOutS:"پیسے گئے",
     list:"Is mahine ki list", listS:"",
@@ -392,7 +437,13 @@ const T = {
     months:["January","February","March","April","May","June","July","August","September","October","November","December"],
     months2:["جنوری","فروری","مارچ","اپریل","مئی","جون","جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"],
     shareHead:m=>"Kharcha — "+m, shareIn:"Paise Aaye", shareOut:"Paise Gaye", shareBal:"Balance",
-    dues:"Dene Hain", duesU:"دینے ہیں", addDue:"+ Naya add karo",
+    dues:"Dene Hain", duesU:"دینے ہیں", addDue:"+ Naya add karo", addDueShort:"+ Naya",
+    duesAll:"Tamam dekhen ›", kulDene:"Kul dene hain",
+    duesHomeEmpty:"🤝 Kisi ke paise dene nahi hain. + Naya dabao — naam aur kitne dene hain likho.",
+    duesAllDone:"Sab ke paise de diye ✓",
+    recLbl:"🔁 Har month wala hai", recHint:"On karo to har mahine ye khud aa jayega — bar bar likhna nahi padega. Purane kharche ko edit karke bhi on kar sakte ho.",
+    recBadge:"🔁 Har month", recOn:"Har month wala lag gaya 🔁 — agle mahine khud aa jayega",
+    recOff:"Har month wala band ho gaya — agle mahine nahi aayega",
     duesEmpty:"Abhi kisi ke paise dene nahi hain. Neeche + Naya dabao — naam aur kitne dene hain likho. Dete waqt naam select karoge, baqi se zyada nahi de sakoge.",
     duesTotal:amt=>"Kul baqi "+amt+" dene hain. Diya dabao to naam select ho jayega, baqi se zyada nahi de sakoge.",
     duesNone:"Abhi kuch dena baqi nahi hai.",
@@ -447,6 +498,56 @@ function cleanDues(arr){
                 updatedAt: typeof d.updatedAt === "number" ? d.updatedAt : d.id}));
 }
 function dueById(id){ return dues.find(d => d.id === id) || null; }
+
+/* Har month wala kharcha/aamdani: ek dafa "Har month" on karo, har mahine khud aa jayega.
+   Template mein amount/naam/tareekh ka din yaad rehta hai. Generated entry ki id
+   template+mahine se pakki banti hai, taake family ke do mobile ek hi mahine ki
+   do entries na bana den. Ek mahine ki entry delete karo to woh mahina skip yaad
+   rehta hai, dobara nahi aati; agle mahine phir aa jayegi. */
+function cleanRec(arr){
+  if (!Array.isArray(arr)) return [];
+  return arr.filter(r => r && typeof r.id === "number" && (r.type === "in" || r.type === "out")
+      && typeof r.amount === "number" && r.amount > 0 && typeof r.what === "string" && r.what.trim()
+      && typeof r.day === "number" && r.day >= 1 && r.day <= 31
+      && typeof r.startMonth === "string" && /^\d{4}-\d{2}$/.test(r.startMonth))
+    .map(r => ({id:r.id, type:r.type, amount:r.amount, what:String(r.what).slice(0,80), day:r.day,
+                startMonth:r.startMonth,
+                skipped: Array.isArray(r.skipped) ? r.skipped.filter(x => typeof x === "string").slice(-36) : [],
+                updatedAt: typeof r.updatedAt === "number" ? r.updatedAt : r.id}));
+}
+function recById(id){ return recurring.find(r => r.id === id) || null; }
+const monthKey = (y, m) => y + "-" + pad(m + 1);
+function recEntryId(recId, mk){
+  const str = recId + "|" + mk;
+  let h1 = 2166136261, h2 = 424242;
+  for (let i = 0; i < str.length; i++){
+    h1 = Math.imul(h1 ^ str.charCodeAt(i), 16777619);
+    h2 = Math.imul(h2 ^ str.charCodeAt(i), 1597334677);
+  }
+  return 700000000000000 + (Math.abs(h1) % 100000000) * 1000000 + (Math.abs(h2) % 1000000);
+}
+function generateRecurring(){
+  recurring = cleanRec(recurring);
+  const now = new Date();
+  const curIdx = now.getFullYear() * 12 + now.getMonth();
+  let made = 0;
+  for (const r of recurring){
+    const sy = Number(r.startMonth.slice(0,4)), sm = Number(r.startMonth.slice(5,7)) - 1;
+    const startIdx = sy * 12 + sm;
+    for (let idx = startIdx + 1; idx <= curIdx && idx - startIdx <= 36; idx++){
+      const y = Math.floor(idx / 12), m = idx % 12, mk = monthKey(y, m);
+      if (r.skipped.includes(mk)) continue;
+      const id = recEntryId(r.id, mk);
+      if (items.some(i => i.id === id)) continue;
+      if (deleted.some(d => d.id === id)) continue;
+      const lastDay = new Date(y, m + 1, 0).getDate();
+      const date = y + "-" + pad(m + 1) + "-" + pad(Math.min(r.day, lastDay));
+      items.push({id, type:r.type, amount:r.amount, what:r.what, date, recId:r.id, updatedAt:Date.now()});
+      made++;
+    }
+  }
+  return made;
+}
 function paidFor(personId, exceptItemId){
   let sum = 0;
   for (const i of items)
@@ -463,6 +564,8 @@ function saveLocal(){
     localStorage.setItem(DKEY, JSON.stringify(deleted.slice(-500)));
     localStorage.setItem(DUEKEY, JSON.stringify(dues));
     localStorage.setItem(DDELKEY, JSON.stringify(duesDeleted.slice(-500)));
+    localStorage.setItem(RECKEY, JSON.stringify(cleanRec(recurring)));
+    localStorage.setItem(RDELKEY, JSON.stringify(recDeleted.slice(-500)));
   } catch(e){}
 }
 function save(){ saveLocal(); publishFamily(); }
@@ -483,8 +586,9 @@ function render(){
   const now = new Date();
   $("nextM").disabled = view.getFullYear()===now.getFullYear() && view.getMonth()===now.getMonth();
   $("balLbl").textContent = L.bal;
-  $("inLbl").textContent = L.inn;
-  $("outLbl").textContent = L.out;
+  $("balHint").textContent = L.balHint;
+  $("kulInLbl").textContent = L.kulIn;
+  $("kulOutLbl").textContent = L.kulOut;
   $("addInT").textContent = L.addIn; $("addInS").textContent = L.addInS;
   $("addOutT").textContent = L.addOut; $("addOutS").textContent = L.addOutS;
   $("listTitle").innerHTML = esc(L.list) + (L.listS ? ' <span>'+esc(L.listS)+'</span>' : '');
@@ -498,9 +602,6 @@ function render(){
   $("balance").classList.toggle("neg", bal < 0);
   $("totalIn").textContent = rs(tin);
   $("totalOut").textContent = rs(tout);
-  const bar = $("bar");
-  if (tin + tout > 0){ bar.style.display = "block"; $("barFill").style.width = (tin/(tin+tout)*100) + "%"; }
-  else bar.style.display = "none";
 
   renderDues();
   const box = $("list");
@@ -523,47 +624,62 @@ function render(){
     html += '<div class="row" data-edit="'+i.id+'" role="button" tabindex="0">'
       + '<div class="ic '+i.type+'">'+iconFor(i.what, i.type)+'</div>'
       + '<div class="mid"><div class="name" dir="auto">'+esc(i.what)+'</div>'
-      + '<div class="sub">'+(i.type==="in" ? esc(L.inn) : esc(L.out))+'</div></div>'
+      + '<div class="sub">'+(i.type==="in" ? esc(L.inn) : esc(L.out))
+      + (i.recId && recById(i.recId) ? ' • <span class="recbadge">'+esc(L.recBadge)+'</span>' : '')+'</div></div>'
       + '<div class="money '+i.type+'">'+(i.type==="in" ? "+ " : "− ")+rs(i.amount)+'</div>'
       + '<button class="del" data-del="'+i.id+'" aria-label="Delete" type="button">🗑</button></div>';
   }
   box.innerHTML = html;
 }
 
+const AVATAR_COLORS = ["#7c3aed","#ea580c","#db2777","#0d9488","#2563eb","#b54708","#0891b2","#65a30d"];
+function avatarHtml(name, done){
+  const ch = (name.trim()[0] || "?").toUpperCase();
+  let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return '<div class="avatar' + (done ? ' done' : '') + '"'
+    + (done ? '' : ' style="background:' + AVATAR_COLORS[h % AVATAR_COLORS.length] + '"')
+    + '>' + (done ? '✓' : esc(ch)) + '</div>';
+}
+function dueRowHtml(r){
+  const L = t(), done = r.baqi <= 0;
+  return '<div class="row due" data-due-edit="' + r.due.id + '" role="button" tabindex="0">'
+    + avatarHtml(r.due.name, done)
+    + '<div class="mid"><div class="name" dir="auto">' + esc(r.due.name) + '</div>'
+    + '<div class="sub">' + esc(L.dueKul) + ' ' + esc(rs(r.due.total))
+    + (r.paid > 0 ? ' • ' + esc(L.duePaid) + ' ' + esc(rs(r.paid)) : '') + '</div></div>'
+    + (done
+        ? '<div class="money done">' + esc(L.dueDone) + '</div>'
+        : '<div class="money due">' + esc(rs(r.baqi)) + '</div>'
+          + '<button class="paybtn" data-due-pay="' + r.due.id + '" type="button">' + esc(L.duePay) + '</button>')
+    + '</div>';
+}
 function renderDues(){
   const L = t();
   dues = cleanDues(dues);
   const rows = dues.map(d => ({due:d, paid:paidFor(d.id), baqi:dueRemaining(d)}))
-    .sort((a,b) => (a.baqi > 0 ? 0 : 1) - (b.baqi > 0 ? 0 : 1) || a.due.id - b.due.id);
+    .sort((a,b) => (a.baqi > 0 ? 0 : 1) - (b.baqi > 0 ? 0 : 1) || b.baqi - a.baqi || a.due.id - b.due.id);
   const totalBaqi = rows.reduce((sum,r) => sum + r.baqi, 0);
-  const pending = rows.filter(r => r.baqi > 0).length;
+  const pendingRows = rows.filter(r => r.baqi > 0);
+  /* Home: heading + kitno ke baqi (badge) + kul dene hain + pehle 5 ki list */
+  $("duesHomeTitle").innerHTML = esc(L.dues) + ' <span>' + esc(L.duesU) + '</span>'
+    + '<span class="duecount' + (pendingRows.length ? '' : ' hide') + '">' + pendingRows.length + '</span>';
+  $("duesAllBtn").textContent = L.duesAll;
+  $("duesAllBtn").style.display = rows.length ? "" : "none";
+  $("kulDeneLbl").textContent = L.kulDene;
+  $("kulDeneAmt").textContent = rs(totalBaqi);
+  $("addDueHome").textContent = L.addDueShort;
+  $("duesHomeList").innerHTML = !rows.length
+    ? '<div class="duesempty">' + esc(L.duesHomeEmpty) + '</div>'
+    : !pendingRows.length
+      ? '<div class="duesempty">✅ ' + esc(L.duesAllDone) + '</div>'
+      : pendingRows.slice(0, 5).map(dueRowHtml).join("");
+  /* Sheet: saari list */
   $("duesSheetTitle").textContent = L.dues + " • " + L.duesU;
   $("duesSheetHint").textContent = totalBaqi > 0 ? L.duesTotal(rs(totalBaqi)) : L.duesNone;
   $("addDueBtn").textContent = L.addDue;
   $("duesCancelBtn").textContent = L.cancel;
-  const badge = $("dueBadge");
-  badge.textContent = pending;
-  badge.classList.toggle("show", pending > 0);
-  $("addDueMid").setAttribute("aria-label",
-    L.dues + (totalBaqi > 0 ? " — " + L.dueBaqi + " " + rs(totalBaqi) : "") + " — kholo");
-  const box = $("duesList");
-  if (!rows.length){
-    box.innerHTML = '<div class="duesempty">🤝 ' + esc(L.duesEmpty) + '</div>';
-    return;
-  }
-  box.innerHTML = rows.map(r => {
-    const done = r.baqi <= 0;
-    return '<div class="row due" data-due-edit="' + r.due.id + '" role="button" tabindex="0">'
-      + '<div class="ic ' + (done ? 'done' : 'due') + '">' + (done ? '✅' : '🤝') + '</div>'
-      + '<div class="mid"><div class="name" dir="auto">' + esc(r.due.name) + '</div>'
-      + '<div class="sub">' + esc(L.dueKul) + ' ' + esc(rs(r.due.total).slice(3))
-      + (r.paid > 0 ? ' • diye ' + esc(rs(r.paid).slice(3)) : '') + '</div></div>'
-      + (done
-          ? '<div class="money done">' + esc(L.dueDone) + '</div>'
-          : '<div class="money due">' + esc(rs(r.baqi)) + '</div>'
-            + '<button class="paybtn" data-due-pay="' + r.due.id + '" type="button">' + esc(L.duePay) + '</button>')
-      + '</div>';
-  }).join("");
+  $("duesList").innerHTML = rows.length ? rows.map(dueRowHtml).join("")
+    : '<div class="duesempty">🤝 ' + esc(L.duesEmpty) + '</div>';
 }
 
 function openSheet(type, item, personId){
@@ -585,6 +701,10 @@ function openSheet(type, item, personId){
   $("what").value = item ? item.what : "";
   $("date").value = item ? item.date : dayKey(new Date());
   $("date").max = dayKey(new Date());
+  /* Har month wala: naya ho ya purana edit — yahin se on/off hota hai */
+  $("recLbl").textContent = L.recLbl;
+  $("recHint").textContent = L.recHint;
+  $("recToggle").checked = !!(item && item.recId && recById(item.recId));
   /* Dene Hain wala select — sirf Paise Gaye mein */
   const selPerson = personId || (item && item.personId) || "";
   $("personWrap").style.display = type === "out" ? "block" : "none";
@@ -624,6 +744,8 @@ function personAvail(personId){
 function updateCap(){
   const msg = $("capMsg"), save = $("saveBtn");
   $("chips").style.display = sheetType === "out" && $("person").value ? "none" : "flex";
+  /* Dene Hain wale ko payment har-month nahi hoti — cap wala hisaab hai */
+  $("recWrap").style.display = sheetType === "out" && $("person").value ? "none" : "flex";
   if (sheetType !== "out" || !$("person").value){
     msg.textContent = ""; msg.className = "capmsg";
     $("amount").removeAttribute("max"); save.disabled = false; return;
@@ -653,10 +775,10 @@ function closeSheet(){
   if ($("famSheet").classList.contains("open") && famFirstLoad) markCodeSeen();
   famFirstLoad = false;
   $("veil").classList.remove("open");
-  $("sheet").classList.remove("open");
-  $("famSheet").classList.remove("open");
-  $("duesSheet").classList.remove("open");
-  $("dueSheet").classList.remove("open");
+  for (const sh of [$("sheet"), $("famSheet"), $("duesSheet"), $("dueSheet")]){
+    sh.classList.remove("open"); sh.classList.remove("kb");
+    sh.style.bottom = ""; sh.style.maxHeight = "";
+  }
   editId = null; dueEditId = null; duesReturn = false; payFromDues = false;
   if (document.activeElement) document.activeElement.blur();
 }
@@ -722,22 +844,49 @@ $("saveBtn").onclick = () => {
   }
   if (!what && pInfo) what = pInfo.name + L.dueSuffix;
   if (!what){ toast(L.needWhat); $("what").focus(); return; }
+  let savedItem = null;
   if (editId){
     const it = items.find(i => i.id === editId);
     if (it){
       it.type = sheetType; it.amount = amount; it.what = what; it.date = date; it.updatedAt = Date.now();
       if (personId){ it.personId = personId; it.personName = pInfo.name; }
       else { delete it.personId; delete it.personName; }
+      savedItem = it;
     }
   } else {
     const it = { id: newId(), type: sheetType, amount, what, date, updatedAt: Date.now() };
     if (personId){ it.personId = personId; it.personName = pInfo.name; }
     items.push(it);
+    savedItem = it;
   }
+  /* Har month wala on/off */
+  let recMsg = "";
+  if (savedItem && !personId){
+    const wantRec = $("recToggle").checked;
+    const existing = savedItem.recId ? recById(savedItem.recId) : null;
+    if (wantRec && existing){
+      existing.type = sheetType; existing.amount = amount; existing.what = what;
+      existing.day = Number(date.slice(8,10)); existing.updatedAt = Date.now();
+      recMsg = L.recOn;
+    } else if (wantRec && !existing){
+      recurring.push({id: savedItem.id, type: sheetType, amount, what,
+                      day: Number(date.slice(8,10)), startMonth: date.slice(0,7),
+                      skipped: [], updatedAt: Date.now()});
+      savedItem.recId = savedItem.id;
+      recMsg = L.recOn;
+    } else if (!wantRec && existing){
+      recurring = recurring.filter(r => r.id !== existing.id);
+      recDeleted.push({id: existing.id, at: Date.now()});
+      for (const i of items)
+        if (i.recId === existing.id){ delete i.recId; i.updatedAt = Date.now(); }
+      recMsg = L.recOff;
+    }
+  }
+  generateRecurring();
   save();
   const d = new Date(date+"T00:00:00");
   view = new Date(d.getFullYear(), d.getMonth(), 1);
-  closeSheet(); render(); toast(L.saved);
+  closeSheet(); render(); toast(recMsg || L.saved);
 };
 
 $("list").addEventListener("click", e => {
@@ -746,8 +895,16 @@ $("list").addEventListener("click", e => {
     e.stopPropagation();
     if (confirm(t().delQ)){
       const did = Number(del.dataset.del);
+      const gone = items.find(i => i.id === did);
       items = items.filter(i => i.id !== did);
       deleted.push({id: did, at: Date.now()});
+      /* Har month wali entry delete ki to ye mahina dobara na aaye, agla mahina aayega */
+      if (gone && gone.recId){
+        const r = recById(gone.recId);
+        if (r && !r.skipped.includes(gone.date.slice(0,7))){
+          r.skipped.push(gone.date.slice(0,7)); r.updatedAt = Date.now();
+        }
+      }
       save(); render(); toast(t().deleted);
     }
     return;
@@ -799,7 +956,8 @@ function openDueSheet(due, fromList){
                      keepVisible($(due ? "dueAmount" : "dueName")); }, 300);
 }
 $("addDueBtn").onclick = () => openDueSheet(null, true);
-$("addDueMid").onclick = openDuesSheet;
+$("addDueHome").onclick = () => openDueSheet(null, false);
+$("duesAllBtn").onclick = openDuesSheet;
 $("duesCancelBtn").onclick = closeSheet;
 $("dueCancelBtn").onclick = () => { if (duesReturn) openDuesSheet(); else closeSheet(); };
 $("dueSaveBtn").onclick = () => {
@@ -831,17 +989,21 @@ $("dueDeleteBtn").onclick = () => {
   if (duesReturn) openDuesSheet(); else closeSheet();
   toast(t().dueDeleted);
 };
-$("duesList").addEventListener("click", e => {
-  const pay = e.target.closest("[data-due-pay]");
-  if (pay){ e.stopPropagation(); payFromDues = true;
-    $("duesSheet").classList.remove("open");
-    openSheet("out", null, Number(pay.dataset.duePay)); return; }
-  const row = e.target.closest("[data-due-edit]");
-  if (row){
-    const d = dueById(Number(row.dataset.dueEdit));
-    if (d) openDueSheet(d, true);
-  }
-});
+function dueListClick(fromSheet){
+  return e => {
+    const pay = e.target.closest("[data-due-pay]");
+    if (pay){ e.stopPropagation(); payFromDues = fromSheet;
+      $("duesSheet").classList.remove("open");
+      openSheet("out", null, Number(pay.dataset.duePay)); return; }
+    const row = e.target.closest("[data-due-edit]");
+    if (row){
+      const d = dueById(Number(row.dataset.dueEdit));
+      if (d) openDueSheet(d, fromSheet);
+    }
+  };
+}
+$("duesList").addEventListener("click", dueListClick(true));
+$("duesHomeList").addEventListener("click", dueListClick(false));
 
 $("prevM").onclick = () => { view.setMonth(view.getMonth()-1); render(); };
 $("nextM").onclick = () => { view.setMonth(view.getMonth()+1); render(); };
@@ -1100,6 +1262,7 @@ function cleanItems(arr){
       const o = {id:i.id, type:i.type, amount:i.amount, what:String(i.what).slice(0,80),
                  date:i.date, updatedAt: typeof i.updatedAt === "number" ? i.updatedAt : i.id};
       if (typeof i.personId === "number"){ o.personId = i.personId; o.personName = String(i.personName || "").slice(0,80); }
+      if (typeof i.recId === "number") o.recId = i.recId;
       return o;
     });
 }
@@ -1131,12 +1294,29 @@ function mergeData(remote){
     duesDeleted = [...ddMap.entries()].map(([id, at]) => ({id, at})).slice(-500);
     dues = [...dueMap.values()].filter(d => !(ddMap.get(d.id) >= (d.updatedAt || d.id)));
   }
+  /* Har month wale bhi family mein ek jaisa. Purani app ka data aaye to apna na ude. */
+  if (remote && (Array.isArray(remote.recurring) || Array.isArray(remote.recDeleted))){
+    const recMap = new Map();
+    for (const r of cleanRec(recurring)) recMap.set(r.id, r);
+    for (const r of cleanRec(remote.recurring)){
+      const old = recMap.get(r.id);
+      if (!old || (r.updatedAt || 0) >= (old.updatedAt || 0)) recMap.set(r.id, r);
+    }
+    const rdMap = new Map();
+    for (const d of recDeleted) if (d && typeof d.id === "number") rdMap.set(d.id, Math.max(rdMap.get(d.id) || 0, d.at || 0));
+    for (const d of (Array.isArray(remote.recDeleted) ? remote.recDeleted : []))
+      if (d && typeof d.id === "number") rdMap.set(d.id, Math.max(rdMap.get(d.id) || 0, d.at || 0));
+    recDeleted = [...rdMap.entries()].map(([id, at]) => ({id, at})).slice(-500);
+    recurring = [...recMap.values()].filter(r => !(rdMap.get(r.id) >= (r.updatedAt || r.id)));
+  }
+  generateRecurring();
   saveLocal();
 }
 let famSessions = [], lastPublished = "", publishTimer = null;
 function familyPayload(){
-  return JSON.stringify({v:2, code:family, updatedAt:Date.now(), items:cleanItems(items), deleted,
-                         dues:cleanDues(dues), duesDeleted});
+  return JSON.stringify({v:3, code:family, updatedAt:Date.now(), items:cleanItems(items), deleted,
+                         dues:cleanDues(dues), duesDeleted,
+                         recurring:cleanRec(recurring), recDeleted});
 }
 function publishFamily(){
   if (!family) return;
@@ -1158,13 +1338,14 @@ function startFamilySync(){
       if (family !== code || payload === lastPublished) return;
       let remote; try { remote = JSON.parse(payload); } catch(e){ return; }
       if (!remote || remote.code !== code) return;
-      const snap = () => JSON.stringify([cleanItems(items), deleted, cleanDues(dues), duesDeleted]);
+      const snap = () => JSON.stringify([cleanItems(items), deleted, cleanDues(dues), duesDeleted, cleanRec(recurring), recDeleted]);
       const before = snap();
       mergeData(remote);
       const after = snap();
       render();
       const remoteSnap = JSON.stringify([cleanItems(remote.items), remote.deleted || [],
-                                         cleanDues(remote.dues), remote.duesDeleted || []]);
+                                         cleanDues(remote.dues), remote.duesDeleted || [],
+                                         cleanRec(remote.recurring), remote.recDeleted || []]);
       if (before !== after && after !== remoteSnap)
         publishFamily();
     }, () => {
@@ -1233,12 +1414,12 @@ async function famAction(make){
     await new Promise(r => setTimeout(r, 1600));
     sessions.forEach(s => s.close());
     if (!switching){ /* phone ka maujooda hisaab nayi family mein jayega */ }
-    else { items = []; deleted = []; dues = []; duesDeleted = []; saveLocal(); }
+    else { items = []; deleted = []; dues = []; duesDeleted = []; recurring = []; recDeleted = []; saveLocal(); }
     setFamily(code); publishFamily();
     famMsg(L.famMade, "ok"); toast(L.famMade);
   } else {
     if (!switching && res.data) mergeData(res.data);       /* pehli dafa: phone + family dono mil jayen */
-    else if (res.data){ items = []; deleted = []; dues = []; duesDeleted = []; mergeData(res.data); }  /* doosri family: sirf usi ka hisaab */
+    else if (res.data){ items = []; deleted = []; dues = []; duesDeleted = []; recurring = []; recDeleted = []; mergeData(res.data); }  /* doosri family: sirf usi ka hisaab */
     setFamily(code); publishFamily();
     famMsg(L.famJoined, "ok"); toast(L.famJoined);
   }
@@ -1256,6 +1437,7 @@ $("famCode").addEventListener("input", () => { famMsg("");
 });
 if (family) startFamilySync();
 
+if (generateRecurring() > 0) save();
 render();
 /* Code lagao sirf pehli bar load par aata hai; us ke baad Settings (⚙) se badlo. */
 if (!family && !localStorage.getItem(SKEY)){
